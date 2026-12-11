@@ -18,4 +18,4 @@ Gemini free tier is rate limited, so at most two calls per request. n8n is self-
 Static site on Vercel, precomputed data, no server code, no keys.
 
 ## Verification log
-See README "Status and limits". Update this section after the first live run.
+Import into n8n 2.49.9 and node type/version checks passed; Code-node logic was exercised on sample data. Live runs with credentials are still pending.

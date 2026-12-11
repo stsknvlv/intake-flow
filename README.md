@@ -21,7 +21,7 @@ Deploy on Vercel: import the repo, no framework, no build command; `vercel.json`
 
 ## Run the workflow locally
 
-Requirements: self-hosted n8n (`npx n8n`, Node 20-24 supported by n8n), free accounts for Gemini, ClickUp, Telegram and Gmail.
+Requirements: self-hosted n8n 2.x (`npx n8n`; it needs Node 24 or newer, and Node versions without prebuilt native modules, such as 26, fail to install), free accounts for Gemini, ClickUp, Telegram and Gmail.
 
 1. Start n8n and open http://localhost:5678.
 2. Import `workflow/intake-flow.workflow.json` (Workflows, Import from file).
@@ -62,6 +62,7 @@ Add a `brief` field with pasted brief text to exercise the review branch.
 
 ## Status and limits
 
-- The workflow JSON was written to the n8n schema but depends on your credentials; see `docs/DESIGN.md` for what was verified locally.
+- Verified: the workflow JSON imports into a local n8n 2.49.9 (CLI import succeeds), every node type and version exists in that release, and the Code nodes (normalize, parse, compose) were run end to end on the sample data outside n8n.
+- Not yet verified: a live run with real Gemini, ClickUp, Gmail and Telegram credentials. Parameter names of the Gmail and Telegram nodes may need small fixes on the first run.
 - Only PDF attachments are extracted; other formats can be pasted into the form's `brief` field.
 - Scanned (image-only) PDFs need OCR and are not supported.
