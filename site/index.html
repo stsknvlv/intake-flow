@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intake Flow</title>
+<meta name="description" content="An n8n workflow that triages client requests, reviews attached briefs, creates ClickUp tasks and drafts replies. Interactive demo on synthetic data.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#14181f;--mute:#5b6573;--line:#e2e6ec;--accent:#4f46e5;--accent-soft:#eef0ff;--red:#c62828;--red-soft:#fdecec;--amber:#b26a00;--amber-soft:#fff4e0;--green:#1b7a43;--green-soft:#e8f6ee}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1218;--card:#171c25;--ink:#e8ecf2;--mute:#95a0b0;--line:#272e3b;--accent:#8b86ff;--accent-soft:#222444;--red:#ff8a80;--red-soft:#3a1d1d;--amber:#ffc266;--amber-soft:#3a2d12;--green:#6fd39a;--green-soft:#15301f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{padding:56px 0 32px}h1{font-size:clamp(30px,5vw,46px);margin:0 0 12px;letter-spacing:-.02em}
+.lead{font-size:18px;color:var(--mute);max-width:680px;margin:0 0 20px}
+.badge{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin:0 6px 6px 0}
+h2{font-size:24px;margin:48px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.step{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:14px;position:relative}
+.step b{display:block;font-size:13px;color:var(--accent);margin-bottom:2px}
+.step small{color:var(--mute)}
+.step.alt{border-style:dashed}
+.legend{font-size:13px;color:var(--mute);margin-top:10px}
+.demo{display:grid;grid-template-columns:280px 1fr;gap:16px}
+@media(max-width:760px){.demo{grid-template-columns:1fr}}
+.list button{display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.list button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.list small{display:block;color:var(--mute)}
+.mail{white-space:pre-wrap;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.meta{font-size:13px;color:var(--mute)}
+.run{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin:6px 0 14px}
+.run:disabled{opacity:.6;cursor:default}
+.out>div{margin-bottom:12px;animation:in .3s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}
+.out h3{font-size:14px;margin:0 0 6px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;margin-right:6px}
+.p-urgent{background:var(--red-soft);color:var(--red)}.p-high{background:var(--amber-soft);color:var(--amber)}.p-normal,.p-low{background:var(--green-soft);color:var(--green)}
+.out ul{margin:4px 0 8px;padding-left:20px}.out li{margin:2px 0}
+.tg{background:var(--red-soft);border-left:4px solid var(--red);border-radius:6px;padding:10px;white-space:pre-wrap;font-size:14px}
+.draft{white-space:pre-wrap;font-size:14px;border:1px dashed var(--line);border-radius:8px;padding:10px}
+.hint{font-size:13px;color:var(--mute)}
+.video{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:12px}
+a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:10px 16px;border-radius:8px;font-weight:600;margin-right:8px}
+footer{margin:56px 0 40px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="badge">n8n</span><span class="badge">Gemini free tier</span><span class="badge">ClickUp</span><span class="badge">Gmail</span><span class="badge">Telegram</span>
+  <h1>Intake Flow</h1>
+  <p class="lead">Client requests arrive by email or web form. AI classifies them, reviews any attached brief for gaps and contradictions, creates a ClickUp task, drafts a reply with clarifying questions and pings Telegram when something is urgent. The manager stays in control: replies are drafted, never sent.</p>
+</header>
+
+<h2>How it works</h2>
+<div class="card">
+  <div class="flow" aria-label="Workflow steps">
+    <div class="step"><b>1 · Intake</b>Gmail label trigger or web form webhook<br><small>PDF brief text is extracted</small></div>
+    <div class="step"><b>2 · Classify</b>Gemini returns type, urgency, summary<br><small>strict JSON output</small></div>
+    <div class="step alt"><b>3 · Review brief</b>Gaps, vague deadlines, contradictions, missing acceptance criteria, dependencies<br><small>only if a brief is attached</small></div>
+    <div class="step"><b>4 · ClickUp</b>Task with priority, summary, risks and open questions</div>
+    <div class="step"><b>5 · Gmail draft</b>Clarifying questions for the client<br><small>never sent automatically</small></div>
+    <div class="step alt"><b>6 · Telegram</b>Alert with a task link<br><small>only for urgent requests</small></div>
+  </div>
+  <p class="legend">Dashed steps are conditional. The workflow runs locally in self-hosted n8n; this page is a read-only demo.</p>
+</div>
+
+<h2>Try it on sample requests</h2>
+<p class="hint">All requests below are synthetic. The results are precomputed, so nothing is sent anywhere and no AI call is made when you click.</p>
+<div class="demo">
+  <div class="list" id="list" role="group" aria-label="Sample requests"></div>
+  <div class="card" id="panel"></div>
+</div>
+
+<h2>Get the workflow</h2>
+<div class="card">
+  <p style="margin-top:0">Import <code>intake-flow.workflow.json</code> into your own n8n (Workflows → Import from file), then add credentials for Gemini, Gmail, ClickUp and Telegram. The file contains no secrets, only placeholders.</p>
+  <a class="btn" href="intake-flow.workflow.json" download>Download workflow JSON</a>
+</div>
+
+<h2>Demo video</h2>
+<div class="video" id="video"><div>Demo video coming soon<br><small>A short screen recording of the live n8n run</small></div></div>
+
+<footer>Portfolio project. Synthetic data only. Live integrations run in a local n8n instance.</footer>
+</div>
+<script>
+(function(){
+  var listEl=document.getElementById('list'),panel=document.getElementById('panel'),data=[],timers=[];
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function bullets(title,arr){var d=el('div');d.appendChild(el('strong',null,title));var u=el('ul');(arr&&arr.length?arr:['none found']).forEach(function(x){u.appendChild(el('li',null,x))});d.appendChild(u);return d}
+  function select(i){
+    timers.forEach(clearTimeout);timers=[];
+    Array.prototype.forEach.call(listEl.children,function(b,n){b.setAttribute('aria-pressed',String(n===i))});
+    var s=data[i];panel.textContent='';
+    panel.appendChild(el('div','meta','Incoming via '+s.source+' · From '+s.from));
+    panel.appendChild(el('h3',null,s.subject));
+    panel.appendChild(el('div','mail',s.body));
+    if(s.brief){panel.appendChild(el('div','meta','Attached brief:'));panel.appendChild(el('div','mail',s.brief))}
+    var run=el('button','run','Run workflow');run.type='button';panel.appendChild(run);
+    var out=el('div','out');out.setAttribute('aria-live','polite');panel.appendChild(out);
+    run.onclick=function(){run.disabled=true;out.textContent='';play(s,out,run)};
+  }
+  function play(s,out,run){
+    var r=s.result,c=s.classification,steps=[];
+    steps.push(function(){var d=el('div');d.appendChild(el('h3',null,'AI classification'));
+      d.appendChild(el('span','pill p-'+c.urgency,c.urgency.toUpperCase()));d.appendChild(el('span','pill p-normal',c.type.replace('_',' ')));
+      d.appendChild(el('p',null,c.summary));d.appendChild(el('div','meta','Urgency reason: '+c.urgency_reason));return d});
+    if(s.review)steps.push(function(){var v=s.review,d=el('div');d.appendChild(el('h3',null,'Brief review · risk '+v.risk_level));
+      d.appendChild(bullets('Gaps',v.gaps));d.appendChild(bullets('Vague deadlines',v.vague_deadlines));d.appendChild(bullets('Contradictions',v.contradictions));
+      d.appendChild(bullets('Missing acceptance criteria',v.missing_acceptance_criteria));d.appendChild(bullets('Unstated dependencies',v.unstated_dependencies));return d});
+    steps.push(function(){var t=r.task,d=el('div');d.appendChild(el('h3',null,'ClickUp task created'));
+      d.appendChild(el('strong',null,t.name));d.appendChild(el('div','meta','Priority '+t.priority+' · tags: '+t.tags.join(', ')));
+      d.appendChild(el('div','draft',t.markdown_description.replace(/\*\*/g,'')));return d});
+    steps.push(function(){var d=el('div');d.appendChild(el('h3',null,'Gmail draft (not sent)'));
+      d.appendChild(el('div','meta','To: '+s.from+' · Subject: '+r.draft.subject));d.appendChild(el('div','draft',r.draft.body));return d});
+    steps.push(function(){var d=el('div');d.appendChild(el('h3',null,'Telegram'));
+      d.appendChild(r.telegram?el('div','tg',r.telegram.text):el('div','meta','Not urgent, no alert sent.'));return d});
+    steps.forEach(function(f,n){timers.push(setTimeout(function(){out.appendChild(f());if(n===steps.length-1)run.disabled=false},n*600))});
+  }
+  fetch('data.json').then(function(r){return r.json()}).then(function(d){
+    data=d;d.forEach(function(s,i){var b=el('button',null,s.label);b.type='button';b.appendChild(el('small',null,s.source+(s.brief?' · brief attached':'')));b.onclick=function(){select(i)};listEl.appendChild(b)});select(0)
+  }).catch(function(){panel.textContent='Could not load sample data.'});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+{
+  "name": "Intake Flow",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": true,
+        "filters": {
+          "labelIds": [
+            "REPLACE_WITH_INTAKE_LABEL_ID"
+          ]
+        },
+        "options": {
+          "downloadAttachments": true
+        }
+      },
+      "id": "gmail-trigger",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "attachment_0",
+        "options": {}
+      },
+      "id": "extract-brief-pdf-",
+      "name": "Extract Brief (PDF)",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        260,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "notes": "Skipped quietly when the email has no PDF attachment."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gmail Trigger item + optional extracted PDF text -> common shape\nconst mail = $('Gmail Trigger').item.json;\nconst from = (mail.from && (mail.from.text || (mail.from.value && mail.from.value[0] && mail.from.value[0].address))) || mail.From || 'unknown';\nconst subject = mail.subject || mail.Subject || '(no subject)';\nconst body = mail.text || mail.snippet || '';\nconst brief = ($json.text || '').trim();\nconst addr = (from.match(/<(.+?)>/) || [null, from])[1];\nreturn [{ json: { source: 'Gmail', from, replyTo: addr, threadId: mail.threadId || null, subject, body, brief: brief || null, hasBrief: brief.length > 0 } }];"
+      },
+      "id": "normalize-gmail",
+      "name": "Normalize Gmail",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "intake",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "web-form-webhook",
+      "name": "Web Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Webhook form payload -> common shape\nconst b = $json.body || $json;\nconst brief = (b.brief || '').trim();\nreturn [{ json: { source: 'web form', from: b.name ? b.name + ' <' + b.email + '>' : b.email, replyTo: b.email, threadId: null, subject: b.subject || '(no subject)', body: b.message || '', brief: brief || null, hasBrief: brief.length > 0 } }];"
+      },
+      "id": "normalize-form",
+      "name": "Normalize Form",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "intake",
+      "name": "Intake",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        780,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: \"You triage incoming client requests for a delivery manager.\\nReturn ONLY JSON with these keys:\\ntype: one of new_project, change_request, bug_report, question, other;\\nurgency: one of urgent, high, normal, low (urgent = business loss or hard deadline within days);\\nsummary: one or two sentences;\\nurgency_reason: a short phrase;\\nclarifying_questions: up to 3 questions, only if the request has no brief to review, otherwise [].\\nRequest:\\n\" + \"Subject: \" + $json.subject + \"\\nFrom: \" + $json.from + \"\\n\\n\" + $json.body + ($json.hasBrief ? \"\\n\\n[A brief is attached and will be reviewed separately.]\" : \"\") }] }], generationConfig: { responseMimeType: \"application/json\", temperature: 0.2 } }) }}",
+        "options": {}
+      },
+      "id": "classify-request-gemini-",
+      "name": "Classify Request (Gemini)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        110
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE",
+          "name": "Google Gemini (PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Gemini JSON output\nconst raw = $json.candidates[0].content.parts[0].text;\nlet data;\ntry { data = JSON.parse(raw); } catch (e) { throw new Error('Gemini returned invalid JSON: ' + raw.slice(0, 200)); }\nconst prev = $('Intake').item.json;\nreturn [{ json: Object.assign({}, prev, { classification: data }) }];"
+      },
+      "id": "parse-classification",
+      "name": "Parse Classification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1300,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.hasBrief }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "has-brief-",
+      "name": "Has Brief?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1560,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: \"You review a client brief or spec for a delivery manager. Be concrete and quote the brief where possible.\\nReturn ONLY JSON with these keys, each a list of short strings unless noted:\\nrisk_level (string: low, medium or high);\\ngaps; vague_deadlines; contradictions; missing_acceptance_criteria; unstated_dependencies;\\nclarifying_questions (the questions the manager should send to the client, most important first, max 6).\\nUse [] when nothing applies. Do not invent facts that are not in the text.\\nBrief:\\n\" + $json.brief }] }], generationConfig: { responseMimeType: \"application/json\", temperature: 0.2 } }) }}",
+        "options": {}
+      },
+      "id": "review-brief-gemini-",
+      "name": "Review Brief (Gemini)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        20
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "REPLACE",
+          "name": "Google Gemini (PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Gemini JSON output\nconst raw = $json.candidates[0].content.parts[0].text;\nlet data;\ntry { data = JSON.parse(raw); } catch (e) { throw new Error('Gemini returned invalid JSON: ' + raw.slice(0, 200)); }\nconst prev = $('Parse Classification').item.json;\nreturn [{ json: Object.assign({}, prev, { review: data }) }];"
+      },
+      "id": "parse-review",
+      "name": "Parse Review",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pure function shared by the n8n \"Compose\" Code node and the demo data builder.\n// Input: { source, from, subject, body, brief, classification, review }\n// Output: { task, draft, telegram }\nfunction compose(i) {\n  const c = i.classification;\n  const r = i.review || null;\n  const prio = { urgent: 1, high: 2, normal: 3, low: 4 }[c.urgency] || 3;\n  const prioLabel = { 1: 'Urgent', 2: 'High', 3: 'Normal', 4: 'Low' }[prio];\n  const typeLabel = {\n    new_project: 'New project', change_request: 'Change request',\n    bug_report: 'Bug report', question: 'Question', other: 'Other'\n  }[c.type] || 'Other';\n\n  const bullets = (arr) => (arr && arr.length ? arr.map((x) => '- ' + x).join('\\n') : '- none found');\n  const sections = [];\n  sections.push('**Summary**\\n' + c.summary);\n  sections.push('**Urgency:** ' + prioLabel + ' (' + c.urgency_reason + ')');\n  sections.push('**From:** ' + i.from + ' via ' + i.source);\n  if (r) {\n    sections.push('**Brief risk level:** ' + r.risk_level);\n    sections.push('**Gaps**\\n' + bullets(r.gaps));\n    sections.push('**Vague deadlines**\\n' + bullets(r.vague_deadlines));\n    sections.push('**Contradictions**\\n' + bullets(r.contradictions));\n    sections.push('**Missing acceptance criteria**\\n' + bullets(r.missing_acceptance_criteria));\n    sections.push('**Unstated dependencies**\\n' + bullets(r.unstated_dependencies));\n  }\n  const questions = r && r.clarifying_questions && r.clarifying_questions.length\n    ? r.clarifying_questions\n    : (c.clarifying_questions || []);\n  sections.push('**Open questions**\\n' + (questions.length ? questions.map((q, n) => (n + 1) + '. ' + q).join('\\n') : '- none'));\n\n  const task = {\n    name: '[' + typeLabel + '] ' + i.subject,\n    markdown_description: sections.join('\\n\\n'),\n    priority: prio,\n    tags: [c.type.replace('_', '-'), 'intake-flow'].concat(r && r.risk_level === 'high' ? ['high-risk-brief'] : [])\n  };\n\n  const lines = ['Hi,', '', 'Thank you for getting in touch. Here is how I understood your request: ' + c.summary];\n  if (questions.length) {\n    lines.push('', 'To plan this properly, I need a few clarifications:', '');\n    questions.forEach((q, n) => lines.push((n + 1) + '. ' + q));\n  } else {\n    lines.push('', 'Everything is clear on my side. I will confirm next steps shortly.');\n  }\n  lines.push('', 'Once I have your answers I will come back with a plan and timeline.', '', 'Best regards');\n  const draft = { subject: 'Re: ' + i.subject, body: lines.join('\\n') };\n\n  const telegram = c.urgency === 'urgent'\n    ? { text: '🚨 Urgent request\\n' + i.subject + '\\nFrom: ' + i.from + '\\n' + c.summary + '\\nWhy urgent: ' + c.urgency_reason }\n    : null;\n\n  return { task: task, draft: draft, telegram: telegram };\n}\n\nconst input = $json;\nconst out = compose(input);\nreturn [{ json: Object.assign({}, input, out) }];"
+      },
+      "id": "compose-task-and-draft",
+      "name": "Compose Task and Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.clickup.com/api/v2/list/REPLACE_WITH_CLICKUP_LIST_ID/task",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.task) }}",
+        "options": {}
+      },
+      "id": "create-clickup-task",
+      "name": "Create ClickUp Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2600,
+        110
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE",
+          "name": "ClickUp API token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $('Compose Task and Draft').item.json.draft.subject }}",
+        "emailType": "text",
+        "message": "={{ $('Compose Task and Draft').item.json.draft.body }}",
+        "options": {
+          "sendTo": "={{ $('Compose Task and Draft').item.json.replyTo }}"
+        }
+      },
+      "id": "create-gmail-draft",
+      "name": "Create Gmail Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2860,
+        20
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE",
+          "name": "Gmail account"
+        }
+      },
+      "notes": "Creates a DRAFT only. Nothing is sent automatically."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('Compose Task and Draft').item.json.classification.urgency }}",
+              "value2": "urgent"
+            }
+          ]
+        }
+      },
+      "id": "urgent-",
+      "name": "Urgent?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "REPLACE_WITH_TELEGRAM_CHAT_ID",
+        "text": "={{ $('Compose Task and Draft').item.json.telegram.text + '\\nTask: ' + $json.url }}",
+        "additionalFields": {}
+      },
+      "id": "telegram-alert",
+      "name": "Telegram Alert",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3120,
+        220
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE",
+          "name": "Telegram bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Brief (PDF)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Brief (PDF)": {
+      "main": [
+        [
+          {
+            "node": "Normalize Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Web Form Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Gmail": {
+      "main": [
+        [
+          {
+            "node": "Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Form": {
+      "main": [
+        [
+          {
+            "node": "Intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Intake": {
+      "main": [
+        [
+          {
+            "node": "Classify Request (Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Request (Gemini)": {
+      "main": [
+        [
+          {
+            "node": "Parse Classification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Classification": {
+      "main": [
+        [
+          {
+            "node": "Has Brief?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Brief?": {
+      "main": [
+        [
+          {
+            "node": "Review Brief (Gemini)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compose Task and Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Review Brief (Gemini)": {
+      "main": [
+        [
+          {
+            "node": "Parse Review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Review": {
+      "main": [
+        [
+          {
+            "node": "Compose Task and Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Task and Draft": {
+      "main": [
+        [
+          {
+            "node": "Create ClickUp Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create ClickUp Task": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail Draft",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Urgent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Urgent?": {
+      "main": [
+        [
+          {
+            "node": "Telegram Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

@@ -1,0 +1,67 @@
+# Intake Flow
+
+An n8n workflow that triages incoming client requests and checks attached briefs, plus a public demo page.
+
+**What it does**
+
+1. A client email (Gmail, label `intake`) or a web form submission arrives.
+2. Gemini classifies it: type, urgency, short summary.
+3. If a brief is attached (PDF) or pasted, Gemini reviews it: gaps, vague deadlines, contradictions, missing acceptance criteria, unstated dependencies.
+4. A ClickUp task is created with priority, summary, risks and open questions.
+5. A Gmail **draft** with clarifying questions is prepared. It is never sent automatically.
+6. Urgent requests trigger a Telegram message with a link to the task.
+
+## Public demo
+
+`site/` is a static page (no build step) that explains the workflow and lets visitors run it on six synthetic requests. Results are precomputed, so a visit triggers no AI or API call. The page also offers the workflow JSON for download and has a slot for a demo video.
+
+The precomputed results are not hand-typed task text: `tools/build-demo-data.mjs` runs the same `compose()` function that the workflow's Code node uses over the sample AI outputs in `samples/samples.json`. The AI outputs themselves are authored samples following the exact JSON schema requested in the workflow's prompts. To replace them with real model output, run the samples through your local n8n and paste the parsed results into `samples/samples.json`.
+
+Deploy on Vercel: import the repo, no framework, no build command; `vercel.json` sets the output directory to `site`.
+
+## Run the workflow locally
+
+Requirements: self-hosted n8n (`npx n8n`, Node 20-24 supported by n8n), free accounts for Gemini, ClickUp, Telegram and Gmail.
+
+1. Start n8n and open http://localhost:5678.
+2. Import `workflow/intake-flow.workflow.json` (Workflows, Import from file).
+3. Create credentials and select them in the nodes:
+   - **Google Gemini (PaLM) API**: free API key from Google AI Studio.
+   - **Gmail OAuth2**: for the trigger and the draft node.
+   - **ClickUp**: a Header Auth credential, name `Authorization`, value is your personal API token.
+   - **Telegram**: bot token from BotFather.
+4. Replace placeholders: Gmail label ID in the trigger, ClickUp list ID in the task URL, Telegram chat ID.
+5. Test the form path:
+
+```powershell
+curl.exe -X POST http://localhost:5678/webhook-test/intake -H "Content-Type: application/json" -d "{\"name\":\"Dana\",\"email\":\"dana@example.com\",\"subject\":\"Checkout broken\",\"message\":\"500 error at payment since this morning, campaign is live.\"}"
+```
+
+Add a `brief` field with pasted brief text to exercise the review branch.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `workflow/intake-flow.workflow.json` | Importable n8n workflow (generated) |
+| `workflow/compose.js` | Task and draft composition logic, shared by the workflow and the demo build |
+| `tools/build-workflow.mjs` | Generates the workflow JSON, holds the Gemini prompts |
+| `tools/build-demo-data.mjs` | Builds `site/data.json` |
+| `samples/samples.json` | Synthetic requests, briefs and sample AI outputs |
+| `site/` | Static demo page |
+
+`npm run build` regenerates the workflow JSON and demo data.
+
+## Design decisions
+
+- **Draft, never send.** Client replies stay under the manager's control.
+- **Two AI calls at most** per request (classify, review), to stay within the Gemini free tier. Task text and draft are composed by deterministic code.
+- **Strict JSON from Gemini** (`responseMimeType: application/json`) and a Code node that fails loudly on invalid output.
+- **Plain HTTP Request for ClickUp and Gemini**, so the exact API calls are visible and reviewable.
+- **No secrets in the repo.** Credentials live in n8n.
+
+## Status and limits
+
+- The workflow JSON was written to the n8n schema but depends on your credentials; see `docs/DESIGN.md` for what was verified locally.
+- Only PDF attachments are extracted; other formats can be pasted into the form's `brief` field.
+- Scanned (image-only) PDFs need OCR and are not supported.

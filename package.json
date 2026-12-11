@@ -1,0 +1,10 @@
+{
+  "name": "intake-flow",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:workflow": "node tools/build-workflow.mjs",
+    "build:demo": "node tools/build-demo-data.mjs && node -e \"require('fs').copyFileSync('workflow/intake-flow.workflow.json','site/intake-flow.workflow.json')\"",
+    "build": "npm run build:workflow && npm run build:demo"
+  }
+}

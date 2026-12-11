@@ -1,0 +1,318 @@
+[
+  {
+    "id": "checkout-down",
+    "label": "Checkout is down",
+    "source": "web form",
+    "from": "Dana Whitfield <dana@brightcart.example>",
+    "subject": "Checkout broken on production",
+    "body": "Hi, since this morning customers get a 500 error at the payment step. We are losing orders and our ad campaign is live today. Please look at this right now.",
+    "brief": null,
+    "classification": {
+      "type": "bug_report",
+      "urgency": "urgent",
+      "summary": "Production checkout returns a 500 error at the payment step since this morning; orders are being lost during a live ad campaign.",
+      "urgency_reason": "revenue loss in production with an active ad campaign",
+      "clarifying_questions": [
+        "When exactly did the first error appear, and was anything deployed shortly before?",
+        "Do all payment methods fail, or only specific ones?",
+        "Can you share an order ID or timestamp of a failed attempt so we can find it in the logs?"
+      ]
+    },
+    "review": null,
+    "result": {
+      "task": {
+        "name": "[Bug report] Checkout broken on production",
+        "markdown_description": "**Summary**\nProduction checkout returns a 500 error at the payment step since this morning; orders are being lost during a live ad campaign.\n\n**Urgency:** Urgent (revenue loss in production with an active ad campaign)\n\n**From:** Dana Whitfield <dana@brightcart.example> via web form\n\n**Open questions**\n1. When exactly did the first error appear, and was anything deployed shortly before?\n2. Do all payment methods fail, or only specific ones?\n3. Can you share an order ID or timestamp of a failed attempt so we can find it in the logs?",
+        "priority": 1,
+        "tags": [
+          "bug-report",
+          "intake-flow"
+        ]
+      },
+      "draft": {
+        "subject": "Re: Checkout broken on production",
+        "body": "Hi,\n\nThank you for getting in touch. Here is how I understood your request: Production checkout returns a 500 error at the payment step since this morning; orders are being lost during a live ad campaign.\n\nTo plan this properly, I need a few clarifications:\n\n1. When exactly did the first error appear, and was anything deployed shortly before?\n2. Do all payment methods fail, or only specific ones?\n3. Can you share an order ID or timestamp of a failed attempt so we can find it in the logs?\n\nOnce I have your answers I will come back with a plan and timeline.\n\nBest regards"
+      },
+      "telegram": {
+        "text": "🚨 Urgent request\nCheckout broken on production\nFrom: Dana Whitfield <dana@brightcart.example>\nProduction checkout returns a 500 error at the payment step since this morning; orders are being lost during a live ad campaign.\nWhy urgent: revenue loss in production with an active ad campaign"
+      }
+    }
+  },
+  {
+    "id": "portal-redesign",
+    "label": "Customer portal redesign (vague brief)",
+    "source": "Gmail",
+    "from": "Marcus Lee <marcus@northpeak.example>",
+    "subject": "New customer portal - brief attached",
+    "body": "Hello, we would like to build a new customer portal. The brief is attached. We want to start soon and have a quote this week if possible.",
+    "brief": "Customer Portal v2 - Brief\n\nGoal: modern portal for our customers.\nScope: login, dashboard, invoices, support tickets, maybe a chat. Should integrate with our CRM.\nTimeline: launch in Q2, ideally before the summer. Design review should happen early.\nBudget: to be discussed.\nThe portal must be fast and secure, and work on mobile. Admins need a back office for managing users.\nPhase 1 is the MVP, phase 2 adds extras.",
+    "classification": {
+      "type": "new_project",
+      "urgency": "normal",
+      "summary": "New customer portal (login, dashboard, invoices, tickets, CRM integration) with a quote requested this week and a Q2 launch target.",
+      "urgency_reason": "quote wanted within the week, but no hard business deadline",
+      "clarifying_questions": []
+    },
+    "review": {
+      "risk_level": "high",
+      "gaps": [
+        "No definition of the MVP: the brief lists features but does not say which belong to phase 1",
+        "Budget is 'to be discussed', so no cost ceiling for the quote",
+        "No named owner or approver on the client side"
+      ],
+      "vague_deadlines": [
+        "'Q2, ideally before the summer' is not a date",
+        "'Design review should happen early' has no date or duration"
+      ],
+      "contradictions": [
+        "A quote is wanted this week, but scope ('maybe a chat') and budget are still open"
+      ],
+      "missing_acceptance_criteria": [
+        "'Fast', 'secure' and 'works on mobile' have no measurable targets (page load time, security standard, supported devices)"
+      ],
+      "unstated_dependencies": [
+        "CRM integration: which CRM, is there an API, who provides access and a sandbox?",
+        "Invoices: source system and format are not mentioned"
+      ],
+      "clarifying_questions": [
+        "Which features are in the MVP (phase 1), and which are phase 2?",
+        "What is the exact launch date, and is it fixed by a business event?",
+        "Which CRM do you use, and can you provide API access to a sandbox?",
+        "What is the budget range, so we can size the quote correctly?",
+        "How do you want to measure 'fast' and 'secure' (for example load time under 2 s, SSO, GDPR)?",
+        "Who on your side approves design and final acceptance?"
+      ]
+    },
+    "result": {
+      "task": {
+        "name": "[New project] New customer portal - brief attached",
+        "markdown_description": "**Summary**\nNew customer portal (login, dashboard, invoices, tickets, CRM integration) with a quote requested this week and a Q2 launch target.\n\n**Urgency:** Normal (quote wanted within the week, but no hard business deadline)\n\n**From:** Marcus Lee <marcus@northpeak.example> via Gmail\n\n**Brief risk level:** high\n\n**Gaps**\n- No definition of the MVP: the brief lists features but does not say which belong to phase 1\n- Budget is 'to be discussed', so no cost ceiling for the quote\n- No named owner or approver on the client side\n\n**Vague deadlines**\n- 'Q2, ideally before the summer' is not a date\n- 'Design review should happen early' has no date or duration\n\n**Contradictions**\n- A quote is wanted this week, but scope ('maybe a chat') and budget are still open\n\n**Missing acceptance criteria**\n- 'Fast', 'secure' and 'works on mobile' have no measurable targets (page load time, security standard, supported devices)\n\n**Unstated dependencies**\n- CRM integration: which CRM, is there an API, who provides access and a sandbox?\n- Invoices: source system and format are not mentioned\n\n**Open questions**\n1. Which features are in the MVP (phase 1), and which are phase 2?\n2. What is the exact launch date, and is it fixed by a business event?\n3. Which CRM do you use, and can you provide API access to a sandbox?\n4. What is the budget range, so we can size the quote correctly?\n5. How do you want to measure 'fast' and 'secure' (for example load time under 2 s, SSO, GDPR)?\n6. Who on your side approves design and final acceptance?",
+        "priority": 3,
+        "tags": [
+          "new-project",
+          "intake-flow",
+          "high-risk-brief"
+        ]
+      },
+      "draft": {
+        "subject": "Re: New customer portal - brief attached",
+        "body": "Hi,\n\nThank you for getting in touch. Here is how I understood your request: New customer portal (login, dashboard, invoices, tickets, CRM integration) with a quote requested this week and a Q2 launch target.\n\nTo plan this properly, I need a few clarifications:\n\n1. Which features are in the MVP (phase 1), and which are phase 2?\n2. What is the exact launch date, and is it fixed by a business event?\n3. Which CRM do you use, and can you provide API access to a sandbox?\n4. What is the budget range, so we can size the quote correctly?\n5. How do you want to measure 'fast' and 'secure' (for example load time under 2 s, SSO, GDPR)?\n6. Who on your side approves design and final acceptance?\n\nOnce I have your answers I will come back with a plan and timeline.\n\nBest regards"
+      },
+      "telegram": null
+    }
+  },
+  {
+    "id": "scope-change",
+    "label": "Mid-project scope change",
+    "source": "Gmail",
+    "from": "Priya Nair <priya@lumenhealth.example>",
+    "subject": "Change to the booking module scope",
+    "body": "Hi team, after the stakeholder meeting we need to add multi-language support and an SMS reminder flow to the booking module. Spec attached. We still want to keep the current go-live date of 15 March.",
+    "brief": "Booking Module - Change Spec\n\nAdd: UI in English, German and French. SMS reminders 24h and 1h before an appointment.\nThe go-live stays at 15 March. No extra budget is available, the change must fit the current contract.\nTranslations will be delivered by the client. SMS provider: to be chosen by the delivery team.\nReminders must be reliable. Patients must be able to opt out.\nTesting: the client will do UAT in the last week before go-live.",
+    "classification": {
+      "type": "change_request",
+      "urgency": "high",
+      "summary": "Client asks to add three UI languages and an SMS reminder flow to the booking module while keeping the 15 March go-live and the current budget.",
+      "urgency_reason": "added scope against a fixed go-live date and zero extra budget",
+      "clarifying_questions": []
+    },
+    "review": {
+      "risk_level": "high",
+      "gaps": [
+        "No estimate of how many UI strings need translation",
+        "Opt-out behaviour is mentioned but not specified (channel, wording, storage)"
+      ],
+      "vague_deadlines": [
+        "No delivery date for the translations from the client",
+        "UAT 'in the last week' leaves no time to fix defects before 15 March"
+      ],
+      "contradictions": [
+        "Scope grows (2 features) while go-live and budget are both fixed",
+        "SMS provider is left to the delivery team, but 'reliable' delivery is required without a definition"
+      ],
+      "missing_acceptance_criteria": [
+        "'Reliable' reminders: no delivery rate or retry rule",
+        "No definition of done for multi-language (all screens, emails, validation messages?)"
+      ],
+      "unstated_dependencies": [
+        "Client translations must arrive before development can finish",
+        "SMS provider contract, sender ID registration and per-message costs",
+        "Legal review of SMS consent for patient data"
+      ],
+      "clarifying_questions": [
+        "Which existing scope can move out to make room for the new features, or can the date or budget change?",
+        "When will the translations be delivered, and in which format?",
+        "Who pays for SMS messages and the provider account?",
+        "What delivery rate and retry behaviour count as 'reliable'?",
+        "Can UAT start earlier than the last week before go-live?"
+      ]
+    },
+    "result": {
+      "task": {
+        "name": "[Change request] Change to the booking module scope",
+        "markdown_description": "**Summary**\nClient asks to add three UI languages and an SMS reminder flow to the booking module while keeping the 15 March go-live and the current budget.\n\n**Urgency:** High (added scope against a fixed go-live date and zero extra budget)\n\n**From:** Priya Nair <priya@lumenhealth.example> via Gmail\n\n**Brief risk level:** high\n\n**Gaps**\n- No estimate of how many UI strings need translation\n- Opt-out behaviour is mentioned but not specified (channel, wording, storage)\n\n**Vague deadlines**\n- No delivery date for the translations from the client\n- UAT 'in the last week' leaves no time to fix defects before 15 March\n\n**Contradictions**\n- Scope grows (2 features) while go-live and budget are both fixed\n- SMS provider is left to the delivery team, but 'reliable' delivery is required without a definition\n\n**Missing acceptance criteria**\n- 'Reliable' reminders: no delivery rate or retry rule\n- No definition of done for multi-language (all screens, emails, validation messages?)\n\n**Unstated dependencies**\n- Client translations must arrive before development can finish\n- SMS provider contract, sender ID registration and per-message costs\n- Legal review of SMS consent for patient data\n\n**Open questions**\n1. Which existing scope can move out to make room for the new features, or can the date or budget change?\n2. When will the translations be delivered, and in which format?\n3. Who pays for SMS messages and the provider account?\n4. What delivery rate and retry behaviour count as 'reliable'?\n5. Can UAT start earlier than the last week before go-live?",
+        "priority": 2,
+        "tags": [
+          "change-request",
+          "intake-flow",
+          "high-risk-brief"
+        ]
+      },
+      "draft": {
+        "subject": "Re: Change to the booking module scope",
+        "body": "Hi,\n\nThank you for getting in touch. Here is how I understood your request: Client asks to add three UI languages and an SMS reminder flow to the booking module while keeping the 15 March go-live and the current budget.\n\nTo plan this properly, I need a few clarifications:\n\n1. Which existing scope can move out to make room for the new features, or can the date or budget change?\n2. When will the translations be delivered, and in which format?\n3. Who pays for SMS messages and the provider account?\n4. What delivery rate and retry behaviour count as 'reliable'?\n5. Can UAT start earlier than the last week before go-live?\n\nOnce I have your answers I will come back with a plan and timeline.\n\nBest regards"
+      },
+      "telegram": null
+    }
+  },
+  {
+    "id": "invoice-question",
+    "label": "Invoice question",
+    "source": "web form",
+    "from": "Tom Becker <tom@alpinegear.example>",
+    "subject": "Question about March invoice",
+    "body": "Hello, the March invoice shows 42 hours for the catalogue import, but I remember only about 30. Could you send the breakdown when you have a moment? No rush.",
+    "brief": null,
+    "classification": {
+      "type": "question",
+      "urgency": "low",
+      "summary": "Client asks for a breakdown of 42 invoiced hours for the catalogue import in March, because they expected about 30.",
+      "urgency_reason": "client states there is no rush",
+      "clarifying_questions": [
+        "Is the invoice number available, so we can pull the exact timesheet?",
+        "Would a task-level breakdown by week be enough?"
+      ]
+    },
+    "review": null,
+    "result": {
+      "task": {
+        "name": "[Question] Question about March invoice",
+        "markdown_description": "**Summary**\nClient asks for a breakdown of 42 invoiced hours for the catalogue import in March, because they expected about 30.\n\n**Urgency:** Low (client states there is no rush)\n\n**From:** Tom Becker <tom@alpinegear.example> via web form\n\n**Open questions**\n1. Is the invoice number available, so we can pull the exact timesheet?\n2. Would a task-level breakdown by week be enough?",
+        "priority": 4,
+        "tags": [
+          "question",
+          "intake-flow"
+        ]
+      },
+      "draft": {
+        "subject": "Re: Question about March invoice",
+        "body": "Hi,\n\nThank you for getting in touch. Here is how I understood your request: Client asks for a breakdown of 42 invoiced hours for the catalogue import in March, because they expected about 30.\n\nTo plan this properly, I need a few clarifications:\n\n1. Is the invoice number available, so we can pull the exact timesheet?\n2. Would a task-level breakdown by week be enough?\n\nOnce I have your answers I will come back with a plan and timeline.\n\nBest regards"
+      },
+      "telegram": null
+    }
+  },
+  {
+    "id": "newsletter-tool",
+    "label": "Newsletter tool (solid brief)",
+    "source": "Gmail",
+    "from": "Elena Rossi <elena@verdemedia.example>",
+    "subject": "Internal newsletter builder - brief",
+    "body": "Hi, attached is the brief for a small internal newsletter builder. We have been careful with the details, please tell us if anything is missing.",
+    "brief": "Newsletter Builder - Brief\n\nGoal: editors build and send the weekly internal newsletter in under 15 minutes.\nScope (MVP): block-based editor with 5 templates, preview, send to 3 distribution lists via our existing mail service (SendLayer API, credentials provided by IT).\nOut of scope: analytics, A/B tests.\nDeadline: MVP live by 30 June, fixed by the all-hands on 3 July. Owner: Elena Rossi, approver: Marco Bianchi.\nBudget: up to 18,000 EUR.\nAcceptance: a new editor sends a test newsletter in under 15 minutes without help; emails render correctly in Outlook and Gmail; send failures are logged and shown in the UI.\nDependencies: IT provides API credentials by 5 May; brand templates delivered by design by 12 May.",
+    "classification": {
+      "type": "new_project",
+      "urgency": "normal",
+      "summary": "Small internal newsletter builder with a block editor, 5 templates and sending to 3 lists; MVP due 30 June with an 18,000 EUR budget.",
+      "urgency_reason": "fixed deadline is weeks away and nothing is blocking",
+      "clarifying_questions": []
+    },
+    "review": {
+      "risk_level": "low",
+      "gaps": [
+        "Hosting and authentication for editors are not mentioned"
+      ],
+      "vague_deadlines": [],
+      "contradictions": [],
+      "missing_acceptance_criteria": [
+        "Template count is clear, but no accessibility or dark-mode expectations are stated"
+      ],
+      "unstated_dependencies": [
+        "Distribution list management: who keeps the 3 lists up to date?"
+      ],
+      "clarifying_questions": [
+        "How should editors log in (company SSO or separate accounts)?",
+        "Who maintains the 3 distribution lists after launch?"
+      ]
+    },
+    "result": {
+      "task": {
+        "name": "[New project] Internal newsletter builder - brief",
+        "markdown_description": "**Summary**\nSmall internal newsletter builder with a block editor, 5 templates and sending to 3 lists; MVP due 30 June with an 18,000 EUR budget.\n\n**Urgency:** Normal (fixed deadline is weeks away and nothing is blocking)\n\n**From:** Elena Rossi <elena@verdemedia.example> via Gmail\n\n**Brief risk level:** low\n\n**Gaps**\n- Hosting and authentication for editors are not mentioned\n\n**Vague deadlines**\n- none found\n\n**Contradictions**\n- none found\n\n**Missing acceptance criteria**\n- Template count is clear, but no accessibility or dark-mode expectations are stated\n\n**Unstated dependencies**\n- Distribution list management: who keeps the 3 lists up to date?\n\n**Open questions**\n1. How should editors log in (company SSO or separate accounts)?\n2. Who maintains the 3 distribution lists after launch?",
+        "priority": 3,
+        "tags": [
+          "new-project",
+          "intake-flow"
+        ]
+      },
+      "draft": {
+        "subject": "Re: Internal newsletter builder - brief",
+        "body": "Hi,\n\nThank you for getting in touch. Here is how I understood your request: Small internal newsletter builder with a block editor, 5 templates and sending to 3 lists; MVP due 30 June with an 18,000 EUR budget.\n\nTo plan this properly, I need a few clarifications:\n\n1. How should editors log in (company SSO or separate accounts)?\n2. Who maintains the 3 distribution lists after launch?\n\nOnce I have your answers I will come back with a plan and timeline.\n\nBest regards"
+      },
+      "telegram": null
+    }
+  },
+  {
+    "id": "partner-integration",
+    "label": "Partner integration by Friday",
+    "source": "Gmail",
+    "from": "Jonas Weber <jonas@kestrellogistics.example>",
+    "subject": "Need the carrier API integration by Friday",
+    "body": "Our biggest partner requires the carrier API integration live this Friday or they pause shipments. Spec is attached, it is mostly clear. Can you confirm today?",
+    "brief": "Carrier API Integration - Spec\n\nWe send shipment orders to the partner's REST API and receive tracking updates by webhook.\nGo-live: Friday. Partner testing happens Thursday afternoon.\nOrders must be sent within 5 minutes of creation. Failed orders retry automatically.\nThe existing order system is stable, no changes expected there. The integration must be completed in 2 working days including testing.\nPartner API documentation: to be sent. Production credentials: after successful testing.",
+    "classification": {
+      "type": "new_project",
+      "urgency": "urgent",
+      "summary": "Carrier API integration (order push and tracking webhook) must be live by Friday or the main partner pauses shipments; confirmation requested today.",
+      "urgency_reason": "hard partner deadline within days with business impact",
+      "clarifying_questions": []
+    },
+    "review": {
+      "risk_level": "high",
+      "gaps": [
+        "No definition of retry limits or what happens after the last failed retry",
+        "No monitoring or alerting requirement for failed orders"
+      ],
+      "vague_deadlines": [
+        "'Friday' without a time zone or cut-off hour",
+        "'Partner testing Thursday afternoon' leaves under a day to fix defects"
+      ],
+      "contradictions": [
+        "Spec is described as 'mostly clear' but the partner API documentation has not been sent",
+        "Production credentials arrive only after testing, yet go-live is the next day"
+      ],
+      "missing_acceptance_criteria": [
+        "No test scenarios or pass criteria for the partner's Thursday test"
+      ],
+      "unstated_dependencies": [
+        "Partner API documentation and a sandbox account are needed before any work starts",
+        "Production credential handover process and timing"
+      ],
+      "clarifying_questions": [
+        "When will the partner API documentation and a sandbox account arrive?",
+        "What is the exact Friday cut-off time and time zone?",
+        "What are the pass criteria for the Thursday test?",
+        "Can production credentials be issued before Thursday's test ends?",
+        "Is there a fallback (for example manual order submission) if go-live slips?"
+      ]
+    },
+    "result": {
+      "task": {
+        "name": "[New project] Need the carrier API integration by Friday",
+        "markdown_description": "**Summary**\nCarrier API integration (order push and tracking webhook) must be live by Friday or the main partner pauses shipments; confirmation requested today.\n\n**Urgency:** Urgent (hard partner deadline within days with business impact)\n\n**From:** Jonas Weber <jonas@kestrellogistics.example> via Gmail\n\n**Brief risk level:** high\n\n**Gaps**\n- No definition of retry limits or what happens after the last failed retry\n- No monitoring or alerting requirement for failed orders\n\n**Vague deadlines**\n- 'Friday' without a time zone or cut-off hour\n- 'Partner testing Thursday afternoon' leaves under a day to fix defects\n\n**Contradictions**\n- Spec is described as 'mostly clear' but the partner API documentation has not been sent\n- Production credentials arrive only after testing, yet go-live is the next day\n\n**Missing acceptance criteria**\n- No test scenarios or pass criteria for the partner's Thursday test\n\n**Unstated dependencies**\n- Partner API documentation and a sandbox account are needed before any work starts\n- Production credential handover process and timing\n\n**Open questions**\n1. When will the partner API documentation and a sandbox account arrive?\n2. What is the exact Friday cut-off time and time zone?\n3. What are the pass criteria for the Thursday test?\n4. Can production credentials be issued before Thursday's test ends?\n5. Is there a fallback (for example manual order submission) if go-live slips?",
+        "priority": 1,
+        "tags": [
+          "new-project",
+          "intake-flow",
+          "high-risk-brief"
+        ]
+      },
+      "draft": {
+        "subject": "Re: Need the carrier API integration by Friday",
+        "body": "Hi,\n\nThank you for getting in touch. Here is how I understood your request: Carrier API integration (order push and tracking webhook) must be live by Friday or the main partner pauses shipments; confirmation requested today.\n\nTo plan this properly, I need a few clarifications:\n\n1. When will the partner API documentation and a sandbox account arrive?\n2. What is the exact Friday cut-off time and time zone?\n3. What are the pass criteria for the Thursday test?\n4. Can production credentials be issued before Thursday's test ends?\n5. Is there a fallback (for example manual order submission) if go-live slips?\n\nOnce I have your answers I will come back with a plan and timeline.\n\nBest regards"
+      },
+      "telegram": {
+        "text": "🚨 Urgent request\nNeed the carrier API integration by Friday\nFrom: Jonas Weber <jonas@kestrellogistics.example>\nCarrier API integration (order push and tracking webhook) must be live by Friday or the main partner pauses shipments; confirmation requested today.\nWhy urgent: hard partner deadline within days with business impact"
+      }
+    }
+  }
+]
