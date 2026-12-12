@@ -13,6 +13,8 @@ An n8n workflow that triages incoming client requests and checks attached briefs
 
 ## Public demo
 
+**Live demo:** https://intake-flow-nine.vercel.app
+
 `site/` is a static page (no build step) that explains the workflow and lets visitors run it on six synthetic requests. Results are precomputed, so a visit triggers no AI or API call. The page also offers the workflow JSON for download and has a slot for a demo video.
 
 The precomputed results are not hand-typed task text: `tools/build-demo-data.mjs` runs the same `compose()` function that the workflow's Code node uses over the sample AI outputs in `samples/samples.json`. The AI outputs themselves are authored samples following the exact JSON schema requested in the workflow's prompts. To replace them with real model output, run the samples through your local n8n and paste the parsed results into `samples/samples.json`.
