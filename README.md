@@ -19,6 +19,8 @@ An n8n workflow that triages incoming client requests and checks attached briefs
 
 The precomputed results are not hand-typed task text: `tools/build-demo-data.mjs` runs the same `compose()` function that the workflow's Code node uses over the sample AI outputs in `samples/samples.json`. The AI outputs themselves are authored samples following the exact JSON schema requested in the workflow's prompts. To replace them with real model output, run the samples through your local n8n and paste the parsed results into `samples/samples.json`.
 
+The header has a "Tasks go to" switcher (ClickUp or Jira). ClickUp is what the real workflow does; Jira is only a sample of how the result would look, and the page says so. `?source=jira` opens it pre-selected.
+
 Deploy on Vercel: import the repo, no framework, no build command; `vercel.json` sets the output directory to `site`.
 
 ## Run the workflow locally

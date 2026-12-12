@@ -51,6 +51,8 @@ h2{font-size:18px;letter-spacing:-.02em}.panelHead p{margin-top:3px;font-size:13
 .hint{font-size:13px}
 a.btn{display:inline-block;background:var(--chip-on);color:var(--chip-on-ink);text-decoration:none;padding:9px 16px;border-radius:8px;font-weight:650}
 code{background:var(--chip);padding:1px 5px;border-radius:4px}
+.picker{display:inline-flex;align-items:center;gap:6px}.picker select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 4px}
+.toolnote{font-size:12.5px;margin-top:8px}
 footer{color:var(--muted);font-size:13px}
 @media(max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.demo{grid-template-columns:1fr}}
 @media(max-width:760px){.brief{grid-template-columns:1fr}.brief>div{border-right:0;border-bottom:1px solid var(--line)}.brief>div:last-child{border-bottom:0}.topMeta .chip{display:none}}
@@ -63,7 +65,7 @@ footer{color:var(--muted);font-size:13px}
     <div>Intake Flow<small>sorts incoming client requests for you</small></div>
   </div>
   <div class="topMeta">
-    <span class="chip">Demo data</span>
+    <label class="chip picker">Tasks go to <select id="tool" aria-label="Tool where the task is created"><option value="clickup">ClickUp</option><option value="jira">Jira (sample)</option></select></label>
     <a class="ghost" href="https://github.com/stsknvlv/intake-flow" target="_blank" rel="noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Source</a>
   </div>
 </header>
@@ -87,7 +89,7 @@ footer{color:var(--muted);font-size:13px}
       <div class="step"><b>1 · Request arrives</b>An email with a chosen label, or a web form<small>text of a PDF brief is read too</small></div>
       <div class="step"><b>2 · Sort</b>AI decides the type, how urgent it is and writes a short summary<small>answers in a fixed format</small></div>
       <div class="step alt"><b>3 · Check the brief</b>Finds gaps, vague deadlines, contradictions and unclear "done" criteria<small>only if a brief is attached</small></div>
-      <div class="step"><b>4 · Task</b>A ClickUp task with priority, summary, risks and open questions</div>
+      <div class="step"><b>4 · Task</b>A <span class="toolname">ClickUp task</span> with priority, summary, risks and open questions</div>
       <div class="step"><b>5 · Reply draft</b>Clarifying questions for the client<small>never sent automatically</small></div>
       <div class="step alt"><b>6 · Alert</b>A Telegram message with a task link<small>only for urgent requests</small></div>
     </div>
@@ -96,6 +98,7 @@ footer{color:var(--muted);font-size:13px}
 
   <section>
     <div class="panelHead"><h2>Try it on sample requests</h2><p class="hint">Pick a request, then press "Show result". All requests are made up, and the results are prepared in advance: no AI is called when you click.</p></div>
+    <p class="toolnote" id="toolnote" hidden>Sample: the real workflow creates ClickUp tasks. A Jira step is not built into it yet, so this only shows how the result would look in Jira.</p>
     <div class="demo">
       <div class="list" id="list" role="group" aria-label="Sample requests"></div>
       <div class="card panel" id="panel"></div>
@@ -112,7 +115,7 @@ footer{color:var(--muted);font-size:13px}
 </main>
 <script>
 (function(){
-  var listEl=document.getElementById('list'),panel=document.getElementById('panel'),data=[],timers=[];
+  var tool='clickup',toolEl=document.getElementById('tool'),listEl=document.getElementById('list'),panel=document.getElementById('panel'),data=[],timers=[];
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
   function bullets(title,arr){var d=el('div');d.appendChild(el('strong',null,title));var u=el('ul');(arr&&arr.length?arr:['none found']).forEach(function(x){u.appendChild(el('li',null,x))});d.appendChild(u);return d}
   function select(i){
@@ -135,7 +138,7 @@ footer{color:var(--muted);font-size:13px}
     if(s.review)steps.push(function(){var v=s.review,d=el('div');d.appendChild(el('h3',null,'Brief review · risk '+v.risk_level));
       d.appendChild(bullets('Gaps',v.gaps));d.appendChild(bullets('Vague deadlines',v.vague_deadlines));d.appendChild(bullets('Contradictions',v.contradictions));
       d.appendChild(bullets('Missing acceptance criteria',v.missing_acceptance_criteria));d.appendChild(bullets('Unstated dependencies',v.unstated_dependencies));return d});
-    steps.push(function(){var t=r.task,d=el('div');d.appendChild(el('h3',null,'ClickUp task created'));
+    steps.push(function(){var t=r.task,d=el('div');d.appendChild(el('h3',null,tool==='jira'?'Jira issue created (sample)':'ClickUp task created'));
       d.appendChild(el('strong',null,t.name));d.appendChild(el('div','meta','Priority '+t.priority+' · tags: '+t.tags.join(', ')));
       d.appendChild(el('div','draft',t.markdown_description.replace(/\*\*/g,'')));return d});
     steps.push(function(){var d=el('div');d.appendChild(el('h3',null,'Gmail draft (not sent)'));
@@ -144,6 +147,11 @@ footer{color:var(--muted);font-size:13px}
       d.appendChild(r.telegram?el('div','tg',r.telegram.text):el('div','meta','Not urgent, no alert sent.'));return d});
     steps.forEach(function(f,n){timers.push(setTimeout(function(){out.appendChild(f());if(n===steps.length-1)run.disabled=false},n*600))});
   }
+  function setTool(t){tool=t;toolEl.value=t;document.getElementById('toolnote').hidden=t!=='jira';
+    document.querySelector('.toolname').textContent=t==='jira'?'Jira issue':'ClickUp task';
+    var u=new URL(location.href);u.searchParams.set('source',t);history.replaceState(null,'',u)}
+  toolEl.onchange=function(){setTool(toolEl.value)};
+  var q=new URLSearchParams(location.search).get('source');if(q==='jira'||q==='clickup')setTool(q);
   fetch('data.json').then(function(r){return r.json()}).then(function(d){
     data=d;d.forEach(function(s,i){var b=el('button',null,s.label);b.type='button';b.appendChild(el('small',null,s.source+(s.brief?' · brief attached':'')));b.onclick=function(){select(i)};listEl.appendChild(b)});select(0)
   }).catch(function(){panel.textContent='Could not load sample data.'});
