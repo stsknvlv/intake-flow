@@ -48,15 +48,15 @@ footer{margin:56px 0 40px;color:var(--mute);font-size:14px}
 <header>
   <span class="badge">n8n</span><span class="badge">Gemini free tier</span><span class="badge">ClickUp</span><span class="badge">Gmail</span><span class="badge">Telegram</span>
   <h1>Intake Flow</h1>
-  <p class="lead">Client requests arrive by email or web form. AI classifies them, reviews any attached brief for gaps and contradictions, creates a ClickUp task, drafts a reply with clarifying questions and pings Telegram when something is urgent. The manager stays in control: replies are drafted, never sent.</p>
+  <p class="lead">Problem: client requests land in a messy inbox, urgent ones get missed, and vague briefs cause trouble later. Intake Flow reads each request, sorts it by type and urgency, points out what is missing in an attached brief, creates a ClickUp task, prepares a reply with clarifying questions and alerts you on Telegram when something is urgent. Replies are only drafted, never sent, so the manager stays in control.</p>
 </header>
 
 <h2>How it works</h2>
 <div class="card">
   <div class="flow" aria-label="Workflow steps">
-    <div class="step"><b>1 · Intake</b>Gmail label trigger or web form webhook<br><small>PDF brief text is extracted</small></div>
-    <div class="step"><b>2 · Classify</b>Gemini returns type, urgency, summary<br><small>strict JSON output</small></div>
-    <div class="step alt"><b>3 · Review brief</b>Gaps, vague deadlines, contradictions, missing acceptance criteria, dependencies<br><small>only if a brief is attached</small></div>
+    <div class="step"><b>1 · Intake</b>An email with a chosen label, or a web form<br><small>text of a PDF brief is read too</small></div>
+    <div class="step"><b>2 · Sort</b>AI decides the type, how urgent it is and writes a short summary<br><small>answers in a fixed format</small></div>
+    <div class="step alt"><b>3 · Review brief</b>Finds gaps, vague deadlines, contradictions and unclear "done" criteria<br><small>only if a brief is attached</small></div>
     <div class="step"><b>4 · ClickUp</b>Task with priority, summary, risks and open questions</div>
     <div class="step"><b>5 · Gmail draft</b>Clarifying questions for the client<br><small>never sent automatically</small></div>
     <div class="step alt"><b>6 · Telegram</b>Alert with a task link<br><small>only for urgent requests</small></div>
@@ -65,7 +65,7 @@ footer{margin:56px 0 40px;color:var(--mute);font-size:14px}
 </div>
 
 <h2>Try it on sample requests</h2>
-<p class="hint">All requests below are synthetic. The results are precomputed, so nothing is sent anywhere and no AI call is made when you click.</p>
+<p class="hint">Pick a request, then press "Show result". All requests are made up, and the results are prepared in advance: nothing is sent anywhere and no AI is called when you click.</p>
 <div class="demo">
   <div class="list" id="list" role="group" aria-label="Sample requests"></div>
   <div class="card" id="panel"></div>
@@ -77,10 +77,7 @@ footer{margin:56px 0 40px;color:var(--mute);font-size:14px}
   <a class="btn" href="intake-flow.workflow.json" download>Download workflow JSON</a>
 </div>
 
-<h2>Demo video</h2>
-<div class="video" id="video"><div>Demo video coming soon<br><small>A short screen recording of the live n8n run</small></div></div>
-
-<footer>Portfolio project. Synthetic data only. Live integrations run in a local n8n instance.</footer>
+<footer>Portfolio project built with AI tools. Made-up data only. The real workflow is meant to run in a local n8n; it has not been run against live accounts yet.</footer>
 </div>
 <script>
 (function(){
@@ -95,7 +92,7 @@ footer{margin:56px 0 40px;color:var(--mute);font-size:14px}
     panel.appendChild(el('h3',null,s.subject));
     panel.appendChild(el('div','mail',s.body));
     if(s.brief){panel.appendChild(el('div','meta','Attached brief:'));panel.appendChild(el('div','mail',s.brief))}
-    var run=el('button','run','Run workflow');run.type='button';panel.appendChild(run);
+    var run=el('button','run','Show result');run.type='button';panel.appendChild(run);
     var out=el('div','out');out.setAttribute('aria-live','polite');panel.appendChild(out);
     run.onclick=function(){run.disabled=true;out.textContent='';play(s,out,run)};
   }
