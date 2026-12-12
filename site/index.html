@@ -8,7 +8,7 @@
 <style>
 /* Same look as Scope Guard and Estimate Lens: light theme by default, dark follows the OS. */
 :root{color-scheme:light;--page:#f6f5f2;--card:#fff;--line:#e6e3dc;--ink:#1b1a17;--muted:#69655d;--faint:#9a958b;--chip:#f1efea;--chip-on:#1b1a17;--chip-on-ink:#fff;--sel:#faf3e6;--out:#d4513b;--out-soft:#f6d2c9;--out-ink:#b0372a;--unclear:#e0a030;--unclear-soft:#f7e3b8;--unclear-ink:#94640c;--in:#3f9a5b;--in-soft:#d3ecd9;--in-ink:#23783a}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#121212;--card:#1b1b1b;--line:#2d2c2a;--ink:#f0eee9;--muted:#a6a197;--faint:#7c776e;--chip:#262523;--chip-on:#f0eee9;--chip-on-ink:#141414;--sel:#2a2519;--out:#e0644c;--out-soft:#4a2620;--out-ink:#f2876f;--unclear:#e3a83a;--unclear-soft:#45361a;--unclear-ink:#f0c060;--in:#4fae6b;--in-soft:#1f3a27;--in-ink:#6fcf86}}
+@media all{:root{color-scheme:dark;--page:#121212;--card:#1b1b1b;--line:#2d2c2a;--ink:#f0eee9;--muted:#a6a197;--faint:#7c776e;--chip:#262523;--chip-on:#f0eee9;--chip-on-ink:#141414;--sel:#2a2519;--out:#e0644c;--out-soft:#4a2620;--out-ink:#f2876f;--unclear:#e3a83a;--unclear-soft:#45361a;--unclear-ink:#f0c060;--in:#4fae6b;--in-soft:#1f3a27;--in-ink:#6fcf86}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}p,small{color:var(--muted)}small{display:block;font-size:12px}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
@@ -31,7 +31,7 @@ h1{font-size:clamp(30px,4.8vw,54px);line-height:1.04;letter-spacing:-.045em;marg
 .lede{font-size:15.5px;max-width:64ch}.lede strong{color:var(--ink)}
 .panel{padding:20px}
 h2{font-size:18px;letter-spacing:-.02em}.panelHead p{margin-top:3px;font-size:13px}.panelHead{margin-bottom:14px}
-.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .step{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;background:var(--page)}
 .step b{display:block;font-size:12px;color:var(--ink);margin-bottom:4px}.step.alt{border-style:dashed}.step small{margin-top:4px}
 .legend{font-size:12.5px;margin-top:12px}
@@ -54,16 +54,74 @@ code{background:var(--chip);padding:1px 5px;border-radius:4px}
 .picker{display:inline-flex;align-items:center;gap:6px}.picker select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 4px}
 .toolnote{font-size:12.5px;margin-top:8px}
 footer{color:var(--muted);font-size:13px}
-@media(max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.demo{grid-template-columns:1fr}}
+@media(max-width:980px){.demo{grid-template-columns:1fr}}
 @media(max-width:760px){.brief{grid-template-columns:1fr}.brief>div{border-right:0;border-bottom:1px solid var(--line)}.brief>div:last-child{border-bottom:0}.topMeta .chip{display:none}}
+
+/* ---------- Steerdesk-style frame (shared by the demo suite) ---------- */
+:root, :root:where(:not([data-theme="light"])) {
+  color-scheme: dark;
+  --page: #101219; --card: #191c27; --line: #2b3040; --ink: #f1f3fb; --muted: #a6aec2; --faint: #7d869c;
+  --grid: #262b3b; --axis: #3a4156; --chip: #222637; --chip-on: #b0a4ff; --chip-on-ink: #17141f; --sel: #232042;
+  --accent: #a69aff;
+}
+.shell { display: grid; grid-template-columns: 238px minmax(0, 1fr); min-height: 100vh; }
+.sidebar { background: #151720; border-right: 1px solid var(--line); height: 100vh; position: sticky; top: 0; padding: 24px 17px; display: flex; flex-direction: column; overflow-y: auto; }
+.sidebar .brand { display: flex; gap: 11px; align-items: center; font-size: 18px; font-weight: 750; letter-spacing: -0.045em; line-height: 1.2; }
+.sidebar .brand small { font-weight: 450; letter-spacing: 0; margin-top: 3px; }
+.sidebar .logo { display: grid; place-items: center; background: #30284c; color: #c0b5ff; border: 1px solid #483d67; border-radius: 11px; width: 40px; height: 40px; flex: none; }
+.workspace { display: flex; gap: 10px; align-items: center; margin: 30px 0 22px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #1b1e2a; }
+.workspace b { font-size: 13px; display: block; }
+.projectIcon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: #233b35; color: #8be3bb; font-weight: 800; flex: none; }
+.navLabel { font-size: 11px; font-weight: 750; letter-spacing: 0.12em; color: #929ab2; padding: 0 10px; margin-bottom: 9px; }
+.demoLabel { margin-top: 26px; }
+.sidebar nav { display: grid; gap: 5px; }
+.sidebar nav button, .demoNav a, .demoNav .here { display: flex; align-items: center; gap: 11px; text-align: left; padding: 10px; border: 1px solid transparent; background: transparent; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; }
+.sidebar nav button:hover, .sidebar nav .selected, .demoNav a:hover { background: #28243c; color: #d8d0ff; border-color: #3d3457; }
+.demoNav a, .demoNav .here { display: block; padding: 8px 10px; }
+.demoNav small { color: #8189a0; }
+.demoNav .here { color: var(--ink); border-color: var(--line); background: #1b1e2a; }
+.sidebarFoot { margin-top: auto; color: var(--muted); padding: 18px 10px 0; font-size: 12px; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #86ddb4; margin-right: 5px; }
+.mainCol { min-width: 0; }
+.mainCol .top { position: sticky; top: 0; z-index: 5; background: var(--page); padding: 10px clamp(16px, 4vw, 44px); height: 56px; }
+.crumb { color: var(--muted); font-size: 14px; }
+.mainCol .content { max-width: 1240px; }
+section[id] { scroll-margin-top: 72px; }
+@media (max-width: 760px) {
+  .shell { display: block; }
+  .sidebar { position: static; height: auto; padding: 14px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .workspace, .navLabel, .sidebarFoot, .demoNav { display: none; }
+  .sidebar nav { display: flex; overflow: auto; margin-top: 10px; }
+  .sidebar nav button { white-space: nowrap; padding: 7px 9px; font-size: 12px; }
+  .sidebar .brand small { display: none; }
+  .mainCol .top { position: static; }
+}
 </style>
 </head>
 <body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span><div>Intake Flow<small>sorting client requests</small></div></div>
+  <div class="workspace"><span class="projectIcon">B</span><div><b>Brightcart</b><small>6 made-up requests</small></div></div>
+  <div class="navLabel">WORKSPACE</div>
+  <nav aria-label="Sections" id="sections">
+    <button data-go="overview" class="selected">Overview</button>
+    <button data-go="how">How it works</button>
+    <button data-go="try">Try a request</button>
+    <button data-go="workflow">Get the workflow</button>
+  </nav>
+  <div class="navLabel demoLabel">MORE DEMOS</div>
+  <nav aria-label="Other demos" class="demoNav">
+    <a href="https://steerdesk-demo.vercel.app">Steerdesk<small>Delivery review in Jira</small></a>
+    <a href="https://estimate-lens-demo.vercel.app">Estimate Lens<small>How long tasks really take</small></a>
+    <a href="https://scope-guard-demo.vercel.app">Scope Guard<small>Extra work vs the contract</small></a>
+    <span class="here">Intake Flow<small>Sorting client requests</small></span>
+  </nav>
+  <div class="sidebarFoot"><span class="dot"></span>Fictional data only</div>
+</aside>
+<div class="mainCol">
 <header class="top">
-  <div class="brand">
-    <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>
-    <div>Intake Flow<small>sorts incoming client requests for you</small></div>
-  </div>
+  <div class="crumb" id="crumb">Workspace / Overview</div>
   <div class="topMeta">
     <label class="chip picker">Tasks go to <select id="tool" aria-label="Tool where the task is created"><option value="clickup">ClickUp</option><option value="jira">Jira (sample)</option></select></label>
     <a class="ghost" href="https://github.com/stsknvlv/intake-flow" target="_blank" rel="noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Source</a>
@@ -77,13 +135,13 @@ footer{color:var(--muted);font-size:13px}
     <div><span>What you get</span><p>A ready task in ClickUp, a drafted reply with questions for the client (never sent without you) and an alert when something is urgent.</p></div>
   </section>
 
-  <section class="hero">
+  <section class="hero" id="overview">
     <p class="eyebrow">Demo · 6 made-up client requests · nothing is sent anywhere</p>
     <h1>Every client request, <em>sorted</em> and ready to act on.</h1>
     <p class="lede">Pick a sample request below and press <strong>Show result</strong> to see what the automation prepares: the task, the draft reply and the alert. The manager stays in control, because replies are only drafted, never sent.</p>
   </section>
 
-  <section class="card panel">
+  <section class="card panel" id="how">
     <div class="panelHead"><h2>How it works</h2><p>Six steps run one after another. Dashed steps only run when needed.</p></div>
     <div class="flow" aria-label="Workflow steps">
       <div class="step"><b>1 · Request arrives</b>An email with a chosen label, or a web form<small>text of a PDF brief is read too</small></div>
@@ -96,7 +154,7 @@ footer{color:var(--muted);font-size:13px}
     <p class="legend">The real workflow runs in n8n, a free automation tool. This page is a read-only demo.</p>
   </section>
 
-  <section>
+  <section id="try">
     <div class="panelHead"><h2>Try it on sample requests</h2><p class="hint">Pick a request, then press "Show result". All requests are made up, and the results are prepared in advance: no AI is called when you click.</p></div>
     <p class="toolnote" id="toolnote" hidden>Sample: the real workflow creates ClickUp tasks. A Jira step is not built into it yet, so this only shows how the result would look in Jira.</p>
     <div class="demo">
@@ -105,7 +163,7 @@ footer{color:var(--muted);font-size:13px}
     </div>
   </section>
 
-  <section class="card panel">
+  <section class="card panel" id="workflow">
     <div class="panelHead"><h2>Get the workflow</h2></div>
     <p style="margin-bottom:14px">Import <code>intake-flow.workflow.json</code> into your own n8n (Workflows → Import from file), then add your accounts for Gemini, Gmail, ClickUp and Telegram. The file contains no secrets, only placeholders.</p>
     <a class="btn" href="intake-flow.workflow.json" download>Download workflow JSON</a>
@@ -113,8 +171,14 @@ footer{color:var(--muted);font-size:13px}
 
   <footer>Portfolio project built with AI tools. Made-up data only. The real workflow is meant to run in a local n8n; it has not been run against live accounts yet.</footer>
 </main>
+</div>
+</div>
 <script>
 (function(){
+  var navBtns=[].slice.call(document.querySelectorAll('#sections button')),crumb=document.getElementById('crumb');
+  function mark(id){navBtns.forEach(function(b){b.classList.toggle('selected',b.dataset.go===id);if(b.dataset.go===id)crumb.textContent='Workspace / '+b.textContent})}
+  navBtns.forEach(function(b){b.onclick=function(){mark(b.dataset.go);document.getElementById(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})}});
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){var hit=es.filter(function(e){return e.isIntersecting}).sort(function(a,b){return a.boundingClientRect.top-b.boundingClientRect.top})[0];if(hit)mark(hit.target.id)},{rootMargin:'-20% 0px -65% 0px'});navBtns.forEach(function(b){io.observe(document.getElementById(b.dataset.go))})}
   var tool='clickup',toolEl=document.getElementById('tool'),listEl=document.getElementById('list'),panel=document.getElementById('panel'),data=[],timers=[];
   function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
   function bullets(title,arr){var d=el('div');d.appendChild(el('strong',null,title));var u=el('ul');(arr&&arr.length?arr:['none found']).forEach(function(x){u.appendChild(el('li',null,x))});d.appendChild(u);return d}
