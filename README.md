@@ -13,7 +13,7 @@ An n8n workflow that triages incoming client requests and checks attached briefs
 
 ## Public demo
 
-**Live demo:** https://intake-flow-nine.vercel.app
+**Live demo:** https://intake-flow-demo.vercel.app
 
 `site/` is a static page (no build step) that explains the workflow and lets visitors run it on six synthetic requests. Results are precomputed, so a visit triggers no AI or API call. The page also offers the workflow JSON for download and has a slot for a demo video.
 
