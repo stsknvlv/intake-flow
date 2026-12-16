@@ -80,6 +80,16 @@ h1 { font-size: clamp(24px, 2.8vw, 34px); line-height: 1.2; letter-spacing: -0.0
 h1 em { color: #c0b0ff; }
 .card, .budget { border-radius: 12px; }
 .brief span { color: #c0b0ff; }
+
+/* ---------- layout: an inbox first; the headline and brief sit side by side ---------- */
+.content{grid-template-columns:repeat(2,minmax(0,1fr))}
+.content>*{grid-column:1/-1;order:10}
+.content>.hero{grid-column:1;order:1;align-self:center}
+.content>.brief{grid-column:2;order:2;grid-template-columns:1fr}
+.brief>div,.brief>div:last-child{border-right:0;padding:11px 18px}
+.brief>div{border-bottom:1px solid var(--line)}.brief>div:last-child{border-bottom:0}
+#try{order:3}.content>.ask{order:4}#how{order:5}#workflow{order:6}footer{order:20}
+@media(max-width:900px){.content>.hero,.content>.brief{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -107,7 +117,7 @@ h1 em { color: #c0b0ff; }
     <p class="lede">Pick a sample request below and press <strong>Show result</strong> to see what the automation prepares: the task, the draft reply and the alert. The manager stays in control, because replies are only drafted, never sent.</p>
   </section>
 
-  <section class="card panel">
+  <section class="card panel" id="how">
     <div class="panelHead"><h2>How it works</h2><p>Six steps run one after another. Dashed steps only run when needed.</p></div>
     <div class="flow" aria-label="Workflow steps">
       <div class="step"><b>1 · Request arrives</b>An email with a chosen label, or a web form<small>text of a PDF brief is read too</small></div>
@@ -120,7 +130,7 @@ h1 em { color: #c0b0ff; }
     <p class="legend">The real workflow runs in n8n, a free automation tool. This page is a read-only demo.</p>
   </section>
 
-  <section>
+  <section id="try">
     <div class="panelHead"><h2>Try it on sample requests</h2><p class="hint">Pick a request, then press "Show result". All requests are made up, and the results are prepared in advance: no AI is called when you click.</p></div>
     <p class="toolnote" id="toolnote" hidden>Sample: the real workflow creates ClickUp tasks. A Jira step is not built into it yet, so this only shows how the result would look in Jira.</p>
     <div class="demo">
@@ -136,7 +146,7 @@ h1 em { color: #c0b0ff; }
     <p class="askAnswer" id="askAnswer" aria-live="polite"></p>
   </section>
 
-  <section class="card panel">
+  <section class="card panel" id="workflow">
     <div class="panelHead"><h2>Get the workflow</h2></div>
     <p style="margin-bottom:14px">Import <code>intake-flow.workflow.json</code> into your own n8n (Workflows → Import from file), then add your accounts for Gemini, Gmail, ClickUp and Telegram. The file contains no secrets, only placeholders.</p>
     <a class="btn" href="intake-flow.workflow.json" download>Download workflow JSON</a>
