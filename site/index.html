@@ -8,7 +8,7 @@
 <style>
 /* Same look as Scope Guard and Estimate Lens: light theme by default, dark follows the OS. */
 :root{color-scheme:light;--page:#f6f5f2;--card:#fff;--line:#e6e3dc;--ink:#1b1a17;--muted:#69655d;--faint:#9a958b;--chip:#f1efea;--chip-on:#1b1a17;--chip-on-ink:#fff;--sel:#faf3e6;--out:#d4513b;--out-soft:#f6d2c9;--out-ink:#b0372a;--unclear:#e0a030;--unclear-soft:#f7e3b8;--unclear-ink:#94640c;--in:#3f9a5b;--in-soft:#d3ecd9;--in-ink:#23783a}
-@media not all{:root{color-scheme:dark;--page:#121212;--card:#1b1b1b;--line:#2d2c2a;--ink:#f0eee9;--muted:#a6a197;--faint:#7c776e;--chip:#262523;--chip-on:#f0eee9;--chip-on-ink:#141414;--sel:#2a2519;--out:#e0644c;--out-soft:#4a2620;--out-ink:#f2876f;--unclear:#e3a83a;--unclear-soft:#45361a;--unclear-ink:#f0c060;--in:#4fae6b;--in-soft:#1f3a27;--in-ink:#6fcf86}}
+@media all{:root{color-scheme:dark;--page:#121212;--card:#1b1b1b;--line:#2d2c2a;--ink:#f0eee9;--muted:#a6a197;--faint:#7c776e;--chip:#262523;--chip-on:#f0eee9;--chip-on-ink:#141414;--sel:#2a2519;--out:#e0644c;--out-soft:#4a2620;--out-ink:#f2876f;--unclear:#e3a83a;--unclear-soft:#45361a;--unclear-ink:#f0c060;--in:#4fae6b;--in-soft:#1f3a27;--in-ink:#6fcf86}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p{margin:0}p,small{color:var(--muted)}small{display:block;font-size:12px}a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
@@ -67,18 +67,19 @@ footer{color:var(--muted);font-size:13px}
 .askAnswer { white-space: pre-wrap; color: var(--ink); }
 .askAnswer:empty { display: none; }
 
-/* ---------- look: a friendly inbox (teal banner, round shapes) ---------- */
-:root{--page:#eef7f4;--card:#fff;--line:#d3e7e0;--ink:#0f2a26;--muted:#4f6b65;--chip:#e2f1ec;--chip-on:#0f766e;--chip-on-ink:#fff;--sel:#d9f3ec;--out-ink:#c2410c}
-body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
-.top{background:#0f766e;border-bottom:0;color:#fff}.top .brand small,.top .chip,.top .ghost{color:#d5f5ee}
-.top .chip,.top .ghost,.top .picker select{background:#0b5f59;border-color:#3f9e95;color:#fff}
-.logo{background:#fff;color:#0f766e;border-radius:50%}
-.card{border-radius:24px}
-.brief{background:transparent;border:0;gap:14px}.brief>div{background:#fff;border:1px solid var(--line);border-radius:24px}.brief>div:last-child{border:1px solid var(--line)}
-.brief span{color:#0f766e}
-.step{border-radius:18px}.step b{display:inline-block;background:var(--sel);border-radius:99px;padding:2px 9px}
-.list button{border-radius:99px;padding:9px 18px}
-.run,a.btn,.chip,.ghost,.ask input,.ask form button{border-radius:99px}
+/* ---------- look: calm and dark, in the spirit of Steerdesk ---------- */
+:root, :root:where(:not([data-theme="light"])) {
+  color-scheme: dark;
+  --page: #101219; --card: #191c27; --line: #2b3040; --ink: #f1f3fb; --muted: #a6aec2; --faint: #7d869c;
+  --grid: #262b3b; --axis: #3a4156; --chip: #222637; --chip-on: #c0b0ff; --chip-on-ink: #17141f; --sel: #232840;
+}
+.top { background: #151720; }
+.logo { background: var(--chip); color: #c0b0ff; border: 1px solid var(--line); border-radius: 10px; }
+.content { max-width: 1120px; gap: 14px; }
+h1 { font-size: clamp(24px, 2.8vw, 34px); line-height: 1.2; letter-spacing: -0.025em; }
+h1 em { color: #c0b0ff; }
+.card, .budget { border-radius: 12px; }
+.brief span { color: #c0b0ff; }
 </style>
 </head>
 <body>
