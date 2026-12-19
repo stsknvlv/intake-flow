@@ -10,7 +10,7 @@
             }
           ]
         },
-        "simple": true,
+        "simple": false,
         "filters": {
           "labelIds": [
             "REPLACE_WITH_INTAKE_LABEL_ID"

@@ -5,7 +5,8 @@
   "scripts": {
     "build:workflow": "node tools/build-workflow.mjs",
     "build:demo": "node tools/build-demo-data.mjs && node -e \"require('fs').copyFileSync('workflow/intake-flow.workflow.json','site/intake-flow.workflow.json')\"",
-    "build": "npm run build:workflow && npm run build:demo"
+    "build": "npm run build:workflow && npm run build:demo",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0"

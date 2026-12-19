@@ -68,7 +68,7 @@ const node = (name, type, typeVersion, position, parameters, extra = {}) => ({
 const nodes = [
   node('Gmail Trigger', 'n8n-nodes-base.gmailTrigger', 1.2, [0, 0], {
     pollTimes: { item: [{ mode: 'everyMinute' }] },
-    simple: true,
+    simple: false,
     filters: { labelIds: ['REPLACE_WITH_INTAKE_LABEL_ID'] },
     options: { downloadAttachments: true }
   }, { credentials: { gmailOAuth2: { id: 'REPLACE', name: 'Gmail account' } } }),
