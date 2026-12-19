@@ -99,7 +99,7 @@ h1 em { color: #c0b0ff; }
     <div>Intake Flow<small>sorts incoming client requests for you</small></div>
   </div>
   <div class="topMeta">
-    <label class="chip picker">Tasks go to <select id="tool" aria-label="Tool where the task is created"><option value="clickup">ClickUp</option><option value="jira">Jira (sample)</option></select></label>
+    <label class="chip picker">Tasks go to <select id="tool" aria-label="Tool where the task is created"><option value="clickup">ClickUp</option><option value="jira">Jira</option></select></label>
     <label class="chip picker">Alerts go to <select id="chat" aria-label="Messenger where urgent alerts are sent"><option value="telegram">Telegram</option><option value="whatsapp">WhatsApp (sample)</option><option value="slack">Slack (sample)</option><option value="teams">Microsoft Teams (sample)</option></select></label>
     <a class="ghost" href="https://github.com/stsknvlv/intake-flow" target="_blank" rel="noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Source</a>
   </div>
@@ -134,7 +134,7 @@ h1 em { color: #c0b0ff; }
   <section id="try">
     <div class="panelHead"><h2>Try it on sample requests</h2><p class="hint">Pick a request, then press "Show result". All requests are made up, and the results are prepared in advance: no AI is called when you click.</p></div>
     <p class="toolnote" id="chatnote" hidden>Sample: the real workflow sends its alert through Telegram. The other messengers only show how the same alert would look there; they are not built into the workflow yet.</p>
-    <p class="toolnote" id="toolnote" hidden>Sample: the real workflow creates ClickUp tasks. A Jira step is not built into it yet, so this only shows how the result would look in Jira.</p>
+    <p class="toolnote" id="toolnote" hidden>The real workflow creates the task in both ClickUp and Jira at the same time. This switch only changes which one this page shows.</p>
     <div class="demo">
       <div class="list" id="list" role="group" aria-label="Sample requests"></div>
       <div class="card panel" id="panel"></div>
@@ -181,7 +181,7 @@ h1 em { color: #c0b0ff; }
     if(s.review)steps.push(function(){var v=s.review,d=el('div');d.appendChild(el('h3',null,'Brief review · risk '+v.risk_level));
       d.appendChild(bullets('Gaps',v.gaps));d.appendChild(bullets('Vague deadlines',v.vague_deadlines));d.appendChild(bullets('Contradictions',v.contradictions));
       d.appendChild(bullets('Missing acceptance criteria',v.missing_acceptance_criteria));d.appendChild(bullets('Unstated dependencies',v.unstated_dependencies));return d});
-    steps.push(function(){var t=r.task,d=el('div');d.appendChild(el('h3',null,tool==='jira'?'Jira issue created (sample)':'ClickUp task created'));
+    steps.push(function(){var t=r.task,d=el('div');d.appendChild(el('h3',null,tool==='jira'?'Jira issue created':'ClickUp task created'));
       d.appendChild(el('strong',null,t.name));d.appendChild(el('div','meta','Priority '+t.priority+' · tags: '+t.tags.join(', ')));
       d.appendChild(el('div','draft',t.markdown_description.replace(/\*\*/g,'')));return d});
     steps.push(function(){var d=el('div');d.appendChild(el('h3',null,'Gmail draft (not sent)'));

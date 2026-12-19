@@ -82,3 +82,13 @@ test("workflow: no real secrets are stored in the exported file", () => {
 test("the downloadable copy on the site matches the workflow file", () => {
   assert.equal(siteCopy, readFileSync(new URL("../workflow/intake-flow.workflow.json", import.meta.url), "utf8"));
 });
+
+test('Jira step runs in parallel with ClickUp and can never block the rest', () => {
+  const wf = JSON.parse(readFileSync(new URL('../workflow/intake-flow.workflow.json', import.meta.url), 'utf8'));
+  const jira = wf.nodes.find((n) => n.name === 'Create Jira Issue');
+  assert.ok(jira, 'Jira node exists');
+  assert.equal(jira.onError, 'continueRegularOutput');
+  const fromCompose = wf.connections['Compose Task and Draft'].main[0].map((c) => c.node);
+  assert.ok(fromCompose.includes('Create Jira Issue') && fromCompose.includes('Create ClickUp Task'));
+  assert.equal(wf.connections['Create Jira Issue'], undefined, 'nothing waits on the Jira node');
+});

@@ -109,6 +109,15 @@ const nodes = [
     jsonBody: '={{ JSON.stringify($json.task) }}',
     options: {}
   }, { credentials: { httpHeaderAuth: { id: 'REPLACE', name: 'ClickUp API token' } } }),
+  node('Create Jira Issue', 'n8n-nodes-base.httpRequest', 4.2, [2600, 330], {
+    method: 'POST',
+    url: 'https://REPLACE_WITH_JIRA_SITE.atlassian.net/rest/api/3/issue',
+    authentication: 'genericCredentialType', genericAuthType: 'httpBasicAuth',
+    sendBody: true, specifyBody: 'json',
+    jsonBody: '={{ JSON.stringify({ fields: { project: { key: "REPLACE_WITH_JIRA_PROJECT_KEY" }, issuetype: { name: "Task" }, summary: $json.task.name, labels: $json.task.tags, priority: { name: ({ 1: "Highest", 2: "High", 3: "Medium", 4: "Low" })[$json.task.priority] || "Medium" }, description: { type: "doc", version: 1, content: $json.task.markdown_description.split(/\\n\\n+/).map(function (p) { return { type: "paragraph", content: [{ type: "text", text: p }] }; }) } } }) }}',
+    options: {}
+  }, { onError: 'continueRegularOutput', credentials: { httpBasicAuth: { id: 'REPLACE', name: 'Jira API (email + token)' } },
+       notes: 'Creates the same task in Jira. A Jira failure never blocks the ClickUp task, the draft or the alert.' }),
   node('Create Gmail Draft', 'n8n-nodes-base.gmail', 2.1, [2860, 20], {
     resource: 'draft', operation: 'create',
     subject: "={{ $('Compose Task and Draft').item.json.draft.subject }}",
@@ -135,7 +144,7 @@ const links = [
   link('Parse Classification', 'Has Brief?'),
   link('Has Brief?', 'Review Brief (Gemini)', 0), link('Has Brief?', 'Compose Task and Draft', 1),
   link('Review Brief (Gemini)', 'Parse Review'), link('Parse Review', 'Compose Task and Draft'),
-  link('Compose Task and Draft', 'Create ClickUp Task'),
+  link('Compose Task and Draft', 'Create ClickUp Task'), link('Compose Task and Draft', 'Create Jira Issue'),
   link('Create ClickUp Task', 'Create Gmail Draft'), link('Create ClickUp Task', 'Urgent?'),
   link('Urgent?', 'Telegram Alert', 0)
 ];

@@ -58,7 +58,7 @@ async function handleAsk(request, data) {
 export const POST = (request) =>
   handleAsk(request, (source) =>
     JSON.stringify({
-      taskTool: source === "jira" ? "Jira (sample only; the real workflow creates ClickUp tasks)" : "ClickUp",
+      taskTool: source === "jira" ? "Jira (the real workflow creates the task in both ClickUp and Jira)" : "ClickUp",
       note: "An n8n workflow sorts client requests with AI, reviews attached briefs, creates a task, drafts a reply that is never sent automatically, and sends a Telegram alert for urgent ones. The web-form path has been run live with Gemini, ClickUp, Telegram and a Gmail reply draft; the Gmail email trigger with a PDF brief has been run live too. The results below were prepared in advance.",
       requests: requests.map(({ result, ...r }) => ({ ...r, task: result.task, replyDraft: result.draft, alert: result.telegram?.text ?? null })),
     }),
