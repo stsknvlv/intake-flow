@@ -9,4 +9,4 @@ Live: https://intake-flow-demo.vercel.app (six made-up requests; nothing is sent
 5. **Workflow section:** download the n8n workflow JSON to show it is a real, importable workflow.
 6. **Ask Claude** (once the key is set) about the sample requests.
 
-Honest limits to mention: the workflow imports and its code was run on sample data, but it has not yet been run against live Gmail, ClickUp and Telegram accounts. Results on the page are precomputed.
+Honest limits to mention: the web-form path was run live (Gemini, then a ClickUp task, then a Telegram alert), but the Gmail steps (email trigger and reply draft) have not been run against a real account. Results on the page are precomputed. A Gemini call takes about a minute with the current model.

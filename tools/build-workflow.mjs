@@ -31,7 +31,7 @@ export const REVIEW_PROMPT = [
 const geminiBody = (prompt, textExpr) =>
   '={{ JSON.stringify({ contents: [{ parts: [{ text: ' + JSON.stringify(prompt + '\n') + ' + ' + textExpr + ' }] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } }) }}';
 
-const MODEL_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const MODEL_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent';
 const geminiCred = { googlePalmApi: { id: 'REPLACE', name: 'Google Gemini (PaLM) Api account' } };
 
 const normalizeGmail = `// Gmail Trigger item + optional extracted PDF text -> common shape

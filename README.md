@@ -67,6 +67,7 @@ Add a `brief` field with pasted brief text to exercise the review branch.
 ## Status and limits
 
 - Verified: the workflow JSON imports into a local n8n 2.49.9 (CLI import succeeds), every node type and version exists in that release, and the Code nodes (normalize, parse, compose) were run end to end on the sample data outside n8n.
-- Not yet verified: a live run with real Gemini, ClickUp, Gmail and Telegram credentials. Parameter names of the Gmail and Telegram nodes may need small fixes on the first run.
+- Verified live (19 December 2026, local n8n 2.49.9): the web-form path end to end. A made-up urgent request ("Checkout is broken") was classified by Gemini, became a ClickUp task (priority urgent, tags bug-report and intake-flow) and triggered a Telegram alert with the task link. The live run found that the Gemini model first used in the workflow had been retired by Google; it now uses `gemini-3.5-flash`. A Gemini call takes about a minute with that model.
+- Not yet verified live: the Gmail steps (the label trigger with PDF extraction, and the reply draft), and the brief-review branch. They are built and the Code nodes were tested on sample data, but they have not run against a real Gmail account.
 - Only PDF attachments are extracted; other formats can be pasted into the form's `brief` field.
 - Scanned (image-only) PDFs need OCR and are not supported.
