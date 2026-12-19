@@ -16,7 +16,7 @@ h1,h2,h3,p{margin:0}p,small{color:var(--muted)}small{display:block;font-size:12p
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px clamp(16px,4vw,44px);border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
 .brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:17px;letter-spacing:-.03em;line-height:1.15}.brand small{font-weight:450;letter-spacing:0}
 .logo{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--ink);color:var(--page)}
-.topMeta{display:flex;gap:10px;align-items:center}
+.topMeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .chip{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--chip);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .ghost{display:inline-flex;gap:6px;align-items:center;text-decoration:none;font-size:13px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}.ghost:hover{background:var(--chip)}
 .content{max-width:1320px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(16px,4vw,44px) 48px;display:grid;gap:18px}
@@ -55,7 +55,7 @@ code{background:var(--chip);padding:1px 5px;border-radius:4px}
 .toolnote{font-size:12.5px;margin-top:8px}
 footer{color:var(--muted);font-size:13px}
 @media(max-width:980px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.demo{grid-template-columns:1fr}}
-@media(max-width:760px){.brief{grid-template-columns:1fr}.brief>div{border-right:0;border-bottom:1px solid var(--line)}.brief>div:last-child{border-bottom:0}.topMeta .chip{display:none}}
+@media(max-width:760px){.brief{grid-template-columns:1fr}.brief>div{border-right:0;border-bottom:1px solid var(--line)}.brief>div:last-child{border-bottom:0}.top{flex-wrap:wrap}.topMeta .chip{font-size:11px;padding:3px 7px}.topMeta .picker select{max-width:120px}}
 
 /* ---------- ask Claude ---------- */
 .ask { padding: 18px 20px; display: grid; gap: 10px; }
@@ -100,6 +100,7 @@ h1 em { color: #c0b0ff; }
   </div>
   <div class="topMeta">
     <label class="chip picker">Tasks go to <select id="tool" aria-label="Tool where the task is created"><option value="clickup">ClickUp</option><option value="jira">Jira (sample)</option></select></label>
+    <label class="chip picker">Alerts go to <select id="chat" aria-label="Messenger where urgent alerts are sent"><option value="telegram">Telegram</option><option value="whatsapp">WhatsApp (sample)</option><option value="slack">Slack (sample)</option><option value="teams">Microsoft Teams (sample)</option></select></label>
     <a class="ghost" href="https://github.com/stsknvlv/intake-flow" target="_blank" rel="noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Source</a>
   </div>
 </header>
@@ -125,13 +126,14 @@ h1 em { color: #c0b0ff; }
       <div class="step alt"><b>3 · Check the brief</b>Finds gaps, vague deadlines, contradictions and unclear "done" criteria<small>only if a brief is attached</small></div>
       <div class="step"><b>4 · Task</b>A <span class="toolname">ClickUp task</span> with priority, summary, risks and open questions</div>
       <div class="step"><b>5 · Reply draft</b>Clarifying questions for the client<small>never sent automatically</small></div>
-      <div class="step alt"><b>6 · Alert</b>A Telegram message with a task link<small>only for urgent requests</small></div>
+      <div class="step alt"><b>6 · Alert</b>A <span class="chatname">Telegram</span> message with a task link<small>only for urgent requests</small></div>
     </div>
     <p class="legend">The real workflow runs in n8n, a free automation tool. This page is a read-only demo.</p>
   </section>
 
   <section id="try">
     <div class="panelHead"><h2>Try it on sample requests</h2><p class="hint">Pick a request, then press "Show result". All requests are made up, and the results are prepared in advance: no AI is called when you click.</p></div>
+    <p class="toolnote" id="chatnote" hidden>Sample: the real workflow sends its alert through Telegram. The other messengers only show how the same alert would look there; they are not built into the workflow yet.</p>
     <p class="toolnote" id="toolnote" hidden>Sample: the real workflow creates ClickUp tasks. A Jira step is not built into it yet, so this only shows how the result would look in Jira.</p>
     <div class="demo">
       <div class="list" id="list" role="group" aria-label="Sample requests"></div>
@@ -148,7 +150,7 @@ h1 em { color: #c0b0ff; }
 
   <section class="card panel" id="workflow">
     <div class="panelHead"><h2>Get the workflow</h2></div>
-    <p style="margin-bottom:14px">Import <code>intake-flow.workflow.json</code> into your own n8n (Workflows → Import from file), then add your accounts for Gemini, Gmail, ClickUp and Telegram. The file contains no secrets, only placeholders.</p>
+    <p style="margin-bottom:14px">Import <code>intake-flow.workflow.json</code> into your own n8n (Workflows → Import from file), then add your accounts for Gemini, Gmail, ClickUp and Telegram (WhatsApp, Slack and Teams alerts are shown as samples only). The file contains no secrets, only placeholders.</p>
     <a class="btn" href="intake-flow.workflow.json" download>Download workflow JSON</a>
   </section>
 
@@ -184,15 +186,22 @@ h1 em { color: #c0b0ff; }
       d.appendChild(el('div','draft',t.markdown_description.replace(/\*\*/g,'')));return d});
     steps.push(function(){var d=el('div');d.appendChild(el('h3',null,'Gmail draft (not sent)'));
       d.appendChild(el('div','meta','To: '+s.from+' · Subject: '+r.draft.subject));d.appendChild(el('div','draft',r.draft.body));return d});
-    steps.push(function(){var d=el('div');d.appendChild(el('h3',null,'Telegram'));
+    steps.push(function(){var d=el('div');d.appendChild(el('h3',null,chatLabel()+(chat==='telegram'?'':' (sample)')));
       d.appendChild(r.telegram?el('div','tg',r.telegram.text):el('div','meta','Not urgent, no alert sent.'));return d});
     steps.forEach(function(f,n){timers.push(setTimeout(function(){out.appendChild(f());if(n===steps.length-1)run.disabled=false},n*600))});
   }
+  var chat='telegram',chatEl=document.getElementById('chat'),chatNames={telegram:'Telegram',whatsapp:'WhatsApp',slack:'Slack',teams:'Microsoft Teams'};
+  function chatLabel(){return chatNames[chat]}
+  function setChat(c){if(!chatNames[c])return;chat=c;chatEl.value=c;document.getElementById('chatnote').hidden=c==='telegram';
+    document.querySelector('.chatname').textContent=chatNames[c];
+    var u=new URL(location.href);u.searchParams.set('chat',c);history.replaceState(null,'',u)}
+  chatEl.onchange=function(){setChat(chatEl.value)};
   function setTool(t){tool=t;toolEl.value=t;document.getElementById('toolnote').hidden=t!=='jira';
     document.querySelector('.toolname').textContent=t==='jira'?'Jira issue':'ClickUp task';
     var u=new URL(location.href);u.searchParams.set('source',t);history.replaceState(null,'',u)}
   toolEl.onchange=function(){setTool(toolEl.value)};
   var q=new URLSearchParams(location.search).get('source');if(q==='jira'||q==='clickup')setTool(q);
+  var qc=new URLSearchParams(location.search).get('chat');if(qc)setChat(qc);
   var askForm=document.getElementById('askForm'),askInput=document.getElementById('askInput'),askOut=document.getElementById('askAnswer'),askBtn=askForm.querySelector('button');
   function ask(q){if(!q.trim()||askBtn.disabled)return;askInput.value=q;askBtn.disabled=true;askOut.textContent='Thinking…';
     fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,source:tool})}).then(function(r){return r.json()})
