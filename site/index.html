@@ -100,7 +100,7 @@ h1 em { color: #c0b0ff; }
   </div>
   <div class="topMeta">
     <label class="chip picker">Tasks go to <select id="tool" aria-label="Tool where the task is created"><option value="clickup">ClickUp</option><option value="jira">Jira</option></select></label>
-    <label class="chip picker">Alerts go to <select id="chat" aria-label="Messenger where urgent alerts are sent"><option value="telegram">Telegram</option><option value="whatsapp">WhatsApp (sample)</option><option value="slack">Slack (sample)</option><option value="teams">Microsoft Teams (sample)</option></select></label>
+    <label class="chip picker">Alerts go to <select id="chat" aria-label="Messenger where urgent alerts are sent"><option value="telegram">Telegram</option><option value="slack">Slack (sample)</option></select></label>
     <a class="ghost" href="https://github.com/stsknvlv/intake-flow" target="_blank" rel="noreferrer"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> Source</a>
   </div>
 </header>
@@ -150,7 +150,7 @@ h1 em { color: #c0b0ff; }
 
   <section class="card panel" id="workflow">
     <div class="panelHead"><h2>Get the workflow</h2></div>
-    <p style="margin-bottom:14px">Import <code>intake-flow.workflow.json</code> into your own n8n (Workflows → Import from file), then add your accounts for Gemini, Gmail, ClickUp and Telegram (WhatsApp, Slack and Teams alerts are shown as samples only). The file contains no secrets, only placeholders.</p>
+    <p style="margin-bottom:14px">Import <code>intake-flow.workflow.json</code> into your own n8n (Workflows → Import from file), then add your accounts for Gemini, Gmail, ClickUp and Telegram (Slack alerts are shown as a sample only). The file contains no secrets, only placeholders.</p>
     <a class="btn" href="intake-flow.workflow.json" download>Download workflow JSON</a>
   </section>
 
@@ -190,7 +190,7 @@ h1 em { color: #c0b0ff; }
       d.appendChild(r.telegram?el('div','tg',r.telegram.text):el('div','meta','Not urgent, no alert sent.'));return d});
     steps.forEach(function(f,n){timers.push(setTimeout(function(){out.appendChild(f());if(n===steps.length-1)run.disabled=false},n*600))});
   }
-  var chat='telegram',chatEl=document.getElementById('chat'),chatNames={telegram:'Telegram',whatsapp:'WhatsApp',slack:'Slack',teams:'Microsoft Teams'};
+  var chat='telegram',chatEl=document.getElementById('chat'),chatNames={telegram:'Telegram',slack:'Slack'};
   function chatLabel(){return chatNames[chat]}
   function setChat(c){if(!chatNames[c])return;chat=c;chatEl.value=c;document.getElementById('chatnote').hidden=c==='telegram';
     document.querySelector('.chatname').textContent=chatNames[c];
