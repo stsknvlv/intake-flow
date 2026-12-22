@@ -49,6 +49,11 @@ h2{font-size:18px;letter-spacing:-.02em}.panelHead p{margin-top:3px;font-size:13
 .tg{background:var(--out-soft);border-left:4px solid var(--out);border-radius:6px;padding:10px;white-space:pre-wrap;font-size:13.5px;color:var(--ink)}
 .draft{white-space:pre-wrap;font-size:13.5px;border:1px dashed var(--line);border-radius:8px;padding:10px;color:var(--ink)}
 .hint{font-size:13px}
+.track{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0 0 14px;padding:0}.track:empty{display:none}
+.track li{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--faint);transition:background .3s,color .3s,border-color .3s}
+.track li.done{background:var(--chip-on);border-color:var(--chip-on);color:var(--chip-on-ink);font-weight:650}.track li.skip{border-style:dashed}
+.copy{margin-top:8px;padding:5px 12px;border:1px solid var(--line);border-radius:8px;background:var(--chip);font-size:12.5px}
+@media(prefers-reduced-motion:reduce){.track li{transition:none}.out>div{animation:none}}
 a.btn{display:inline-block;background:var(--chip-on);color:var(--chip-on-ink);text-decoration:none;padding:9px 16px;border-radius:8px;font-weight:650}
 code{background:var(--chip);padding:1px 5px;border-radius:4px}
 .picker{display:inline-flex;align-items:center;gap:6px}.picker select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 4px}
@@ -109,7 +114,7 @@ h1 em { color: #c0b0ff; }
   <section class="card brief" aria-label="In plain words">
     <div><span>What it is</span><p>It reads each client email or web-form request and sorts it by type and urgency. If a brief is attached, it points out what is missing.</p></div>
     <div><span>Why use it</span><p>Urgent requests get lost in a busy inbox, and vague briefs cause rework and arguments later.</p></div>
-    <div><span>What you get</span><p>A ready task in ClickUp, a drafted reply with questions for the client (never sent without you) and an alert when something is urgent.</p></div>
+    <div><span>What you get</span><p>A ready task in ClickUp and Jira, a drafted reply with questions for the client (never sent without you) and an alert when something is urgent.</p></div>
   </section>
 
   <section class="hero">
@@ -150,11 +155,11 @@ h1 em { color: #c0b0ff; }
 
   <section class="card panel" id="workflow">
     <div class="panelHead"><h2>Get the workflow</h2></div>
-    <p style="margin-bottom:14px">Import <code>intake-flow.workflow.json</code> into your own n8n (Workflows → Import from file), then add your accounts for Gemini, Gmail, ClickUp and Telegram (Slack alerts are shown as a sample only). The file contains no secrets, only placeholders.</p>
+    <p style="margin-bottom:14px">Import <code>intake-flow.workflow.json</code> into your own n8n (Workflows → Import from file), then add your accounts for Gemini, Gmail, ClickUp, Jira and Telegram (Slack alerts are shown as a sample only). The file contains no secrets, only placeholders.</p>
     <a class="btn" href="intake-flow.workflow.json" download>Download workflow JSON</a>
   </section>
 
-  <footer>Portfolio project built with AI tools. Made-up data only. The real workflow is meant to run in a local n8n; the web-form path has been run live (Gemini, ClickUp, Telegram, Gmail reply draft); the Gmail email trigger with a PDF brief has been run live too.</footer>
+  <footer>Portfolio project built with AI tools. Made-up data only. The real workflow is meant to run in a local n8n; the web-form path has been run live (Gemini, ClickUp, Jira, Telegram, Gmail reply draft); the Gmail email trigger with a PDF brief has been run live too.</footer>
 </main>
 <script>
 (function(){
@@ -170,11 +175,15 @@ h1 em { color: #c0b0ff; }
     panel.appendChild(el('div','mail',s.body));
     if(s.brief){panel.appendChild(el('div','meta','Attached brief:'));panel.appendChild(el('div','mail',s.brief))}
     var run=el('button','run','Show result');run.type='button';panel.appendChild(run);
+    var track=el('ol','track');panel.appendChild(track);
     var out=el('div','out');out.setAttribute('aria-live','polite');panel.appendChild(out);
-    run.onclick=function(){run.disabled=true;out.textContent='';play(s,out,run)};
+    run.onclick=function(){run.disabled=true;out.textContent='';play(s,out,run,track)};
   }
-  function play(s,out,run){
+  function play(s,out,run,track){
     var r=s.result,c=s.classification,steps=[];
+    var names=['Request','Sort','Brief check','Task','Reply draft','Alert'],ran=[true,true,!!s.review,true,true,!!r.telegram];
+    track.textContent='';var chips=names.map(function(n,i){var li=el('li',ran[i]?'':'skip',n+(ran[i]?'':' (skipped)'));track.appendChild(li);return li});
+    var shown=[1,s.review?2:null,3,4,5].filter(function(x){return x!==null});chips[0].classList.add('done');
     steps.push(function(){var d=el('div');d.appendChild(el('h3',null,'AI classification'));
       d.appendChild(el('span','pill p-'+c.urgency,c.urgency.toUpperCase()));d.appendChild(el('span','pill p-normal',c.type.replace('_',' ')));
       d.appendChild(el('p',null,c.summary));d.appendChild(el('div','meta','Urgency reason: '+c.urgency_reason));return d});
@@ -185,10 +194,11 @@ h1 em { color: #c0b0ff; }
       d.appendChild(el('strong',null,t.name));d.appendChild(el('div','meta','Priority '+t.priority+' · tags: '+t.tags.join(', ')));
       d.appendChild(el('div','draft',t.markdown_description.replace(/\*\*/g,'')));return d});
     steps.push(function(){var d=el('div');d.appendChild(el('h3',null,'Gmail draft (not sent)'));
-      d.appendChild(el('div','meta','To: '+s.from+' · Subject: '+r.draft.subject));d.appendChild(el('div','draft',r.draft.body));return d});
+      d.appendChild(el('div','meta','To: '+s.from+' · Subject: '+r.draft.subject));d.appendChild(el('div','draft',r.draft.body));
+      var cp=el('button','copy','Copy draft');cp.type='button';cp.onclick=function(){navigator.clipboard.writeText('Subject: '+r.draft.subject+'\n\n'+r.draft.body).then(function(){cp.textContent='Copied';setTimeout(function(){cp.textContent='Copy draft'},1600)}).catch(function(){cp.textContent='Copy blocked by the browser'})};d.appendChild(cp);return d});
     steps.push(function(){var d=el('div');d.appendChild(el('h3',null,chatLabel()+(chat==='telegram'?'':' (sample)')));
       d.appendChild(r.telegram?el('div','tg',r.telegram.text):el('div','meta','Not urgent, no alert sent.'));return d});
-    steps.forEach(function(f,n){timers.push(setTimeout(function(){out.appendChild(f());if(n===steps.length-1)run.disabled=false},n*600))});
+    steps.forEach(function(f,n){timers.push(setTimeout(function(){out.appendChild(f());if(ran[shown[n]])chips[shown[n]].classList.add('done');if(n===steps.length-1)run.disabled=false},n*600))});
   }
   var chat='telegram',chatEl=document.getElementById('chat'),chatNames={telegram:'Telegram',slack:'Slack'};
   function chatLabel(){return chatNames[chat]}
